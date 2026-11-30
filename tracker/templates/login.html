@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in | TeachTrack</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/teachtrack.css' %}">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <p class="eyebrow">TEACHTRACK</p>
+    <h1>Log in</h1>
+    <p class="muted">Teachers and students sign in here.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {% for e in form.non_field_errors %}<div class="form-error">{{ e }}</div>{% endfor %}
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}">Username or student ID</label>
+        {{ form.username }}
+      </div>
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+      </div>
+      <button class="button button-dark" type="submit">Log in</button>
+    </form>
+
+    <p class="muted" style="margin-top:16px">
+      Student? <a href="{% url 'register' %}">Sign up</a> · <a href="{% url 'home' %}">Back home</a>
+    </p>
+  </div>
+</div>
+</body>
+</html>

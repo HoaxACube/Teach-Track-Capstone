@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeachTrack | School management made simple</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/teachtrack.css' %}">
+</head>
+<body class="landing">
+
+<header class="land-nav">
+  <a class="land-brand" href="{% url 'home' %}">
+    <span class="brand-mark">T</span> teachtrack
+  </a>
+  <nav class="land-links">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+  </nav>
+  <div class="land-cta">
+    <a class="button button-light" href="{% url 'login' %}">Log in</a>
+    <a class="button button-dark" href="/register/">Student sign up</a>
+  </div>
+</header>
+
+<section class="land-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">ACADEMIC MANAGEMENT</p>
+    <h1>Attendance and grades, <br>without the paperwork.</h1>
+    <p class="muted">Teachers take attendance and record scores in a few clicks. Students sign in with their student ID and see their own records.</p>
+    <div class="hero-buttons">
+      <a class="button button-dark" href="{% url 'login' %}">Teacher login</a>
+      <a class="button button-light" href="/register/">I'm a student</a>
+    </div>
+  </div>
+
+  <div class="hero-preview">
+    <div class="preview-head"><strong>Math 101 · Section A</strong><span class="badge">Today</span></div>
+    <div class="preview-row"><span>2026-0001 · Ana Reyes</span><span class="badge ok">Present</span></div>
+    <div class="preview-row"><span>2026-0002 · Ben Cruz</span><span class="badge bad">Absent</span></div>
+    <div class="preview-row"><span>2026-0003 · Carla Diaz</span><span class="badge ok">Present</span></div>
+    <div class="preview-row"><span>2026-0004 · Dan Lim</span><span class="badge ok">Present</span></div>
+  </div>
+</section>
+
+<section class="land-section" id="features">
+  <p class="eyebrow">WHAT YOU CAN DO</p>
+  <h2>Everything a class needs</h2>
+  <div class="feature-grid">
+    <div class="feature"><span class="action-symbol">✓</span><strong>Attendance</strong><small>Schedule-based, per section</small></div>
+    <div class="feature"><span class="action-symbol">▤</span><strong>Assessments</strong><small>Create quizzes and activities</small></div>
+    <div class="feature"><span class="action-symbol">▣</span><strong>Scores</strong><small>Record raw scores per student</small></div>
+    <div class="feature"><span class="action-symbol">♙</span><strong>Student view</strong><small>Students see their own records</small></div>
+  </div>
+</section>
+
+<section class="land-section" id="how">
+  <p class="eyebrow">HOW IT WORKS</p>
+  <h2>Three steps</h2>
+  <div class="feature-grid three">
+    <div class="feature"><strong>1. Sign in</strong><small>Teachers get an account from the registrar. Students register with their student ID.</small></div>
+    <div class="feature"><strong>2. Pick a class</strong><small>A class is a subject, section and semester.</small></div>
+    <div class="feature"><strong>3. Record</strong><small>Mark attendance, enter scores, and students see the results.</small></div>
+  </div>
+</section>
+
+<footer class="footer land-footer">
+  <span>© 2026 TeachTrack</span>
+  <span>Academic management, simplified.</span>
+</footer>
+
+</body>
+</html>

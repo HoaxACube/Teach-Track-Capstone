@@ -24,17 +24,29 @@ Student Records
 
 
 <section class="panel">
-
-  <div class="empty-state">
-
-    <h3>No students yet</h3>
-
-    <p>
-      Student records will appear here once you add students.
-    </p>
-
-  </div>
-
+  {% if students %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>Student ID</th><th>Name</th><th>Section</th></tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+            <tr>
+              <td class="num">{{ s.student_id }}</td>
+              <td>{{ s.last_name }}, {{ s.first_name }}</td>
+              <td><span class="badge">{{ s.section }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No students yet</h3>
+      <p>Students in your sections will appear here.</p>
+    </div>
+  {% endif %}
 </section>
 
 {% endblock %}
