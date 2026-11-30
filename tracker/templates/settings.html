@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}
@@ -10,28 +11,207 @@ Settings
 
 {% block content %}
 
+<!-- Page Heading -->
 <section class="welcome-row">
 
   <div>
     <p class="eyebrow">PREFERENCES</p>
     <h1>Settings</h1>
     <p class="muted">
-      Manage your TeachTrack preferences.
+      Manage your account and application preferences.
     </p>
   </div>
 
 </section>
 
 
+<!-- Profile Information -->
 <section class="panel">
 
-  <div class="empty-state">
+  <div class="panel-heading">
+    <div>
+      <h2>Profile Information</h2>
+      <p class="muted">
+        View and manage your personal information.
+      </p>
+    </div>
+  </div>
 
-    <h3>Settings</h3>
+  <div class="settings-content">
 
-    <p>
-      Your account and application settings will appear here.
-    </p>
+    <div class="settings-field">
+      <label>Full Name</label>
+      <input
+        type="text"
+        placeholder="Profile information not available"
+        disabled
+      >
+    </div>
+
+    <div class="settings-field">
+      <label>Email Address</label>
+      <input
+        type="email"
+        placeholder="Email address not available"
+        disabled
+      >
+    </div>
+
+    <div class="settings-field">
+      <label>Account Type</label>
+      <input
+        type="text"
+        placeholder="Not configured"
+        disabled
+      >
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- Account Preferences -->
+<section class="panel">
+
+  <div class="panel-heading">
+    <div>
+      <h2>Account Preferences</h2>
+      <p class="muted">
+        Customize your general application preferences.
+      </p>
+    </div>
+  </div>
+
+  <div class="settings-content">
+
+    <div class="settings-field">
+      <label for="language">Language</label>
+      <select id="language" disabled>
+        <option>English</option>
+      </select>
+    </div>
+
+    <div class="settings-field">
+      <label for="timezone">Time Zone</label>
+      <select id="timezone" disabled>
+        <option>Not configured</option>
+      </select>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- Notification Preferences -->
+<section class="panel">
+
+  <div class="panel-heading">
+    <div>
+      <h2>Notification Preferences</h2>
+      <p class="muted">
+        Manage how you receive academic and system notifications.
+      </p>
+    </div>
+  </div>
+
+  <div class="settings-content">
+
+    <div class="settings-option">
+      <div>
+        <h3>Email Notifications</h3>
+        <p class="muted">
+          Receive important updates through email.
+        </p>
+      </div>
+
+      <input type="checkbox" disabled>
+    </div>
+
+    <div class="settings-option">
+      <div>
+        <h3>System Notifications</h3>
+        <p class="muted">
+          Receive updates and announcements within TeachTrack.
+        </p>
+      </div>
+
+      <input type="checkbox" disabled>
+    </div>
+
+    <div class="settings-option">
+      <div>
+        <h3>Academic Reminders</h3>
+        <p class="muted">
+          Receive reminders about academic activities and schedules.
+        </p>
+      </div>
+
+      <input type="checkbox" disabled>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- Appearance -->
+<section class="panel">
+
+  <div class="panel-heading">
+    <div>
+      <h2>Appearance</h2>
+      <p class="muted">
+        Customize the visual appearance of your workspace.
+      </p>
+    </div>
+  </div>
+
+  <div class="settings-content">
+
+    <div class="settings-field">
+      <label for="theme">Application Theme</label>
+      <select id="theme" disabled>
+        <option>Light Mode</option>
+        <option>Dark Mode</option>
+        <option>System Default</option>
+      </select>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- System Information -->
+<section class="panel">
+
+  <div class="panel-heading">
+    <div>
+      <h2>System Information</h2>
+      <p class="muted">
+        Information about the TeachTrack application.
+      </p>
+    </div>
+  </div>
+
+  <div class="settings-content">
+
+    <div class="settings-info-row">
+      <span>Application Name</span>
+      <strong>TeachTrack Academic Management</strong>
+    </div>
+
+    <div class="settings-info-row">
+      <span>Development Status</span>
+      <strong>Frontend Development</strong>
+    </div>
+
+    <div class="settings-info-row">
+      <span>Backend Integration</span>
+      <strong>Pending</strong>
+    </div>
 
   </div>
 

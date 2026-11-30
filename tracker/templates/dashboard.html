@@ -52,7 +52,7 @@ Dashboard
       <span class="stat-icon">◷</span>
     </div>
 
-    <div class="stat-value">00</div>
+    <div class="stat-value">—</div>
 
     <div class="stat-foot">
       <span class="stat-dot pale"></span>
@@ -126,9 +126,13 @@ Dashboard
         <h2>Today's classes</h2>
       </div>
 
-      <button class="text-button">
-        View calendar ↗
-      </button>
+      <button
+        type="button"
+        class="text-button"
+       data-toast="Calendar view is not available yet."
+>
+   View calendar ↗
+</button>
 
     </div>
 
@@ -188,31 +192,30 @@ Dashboard
       </button>
 
 
-      <button class="action-tile">
+     <a class="action-tile" href="{% url 'grades' %}">
+      <span class="action-symbol">▤</span>
 
-        <span class="action-symbol">▤</span>
+      <span>
+        <strong>Record scores</strong>
+        <small>View student grades</small>
+      </span>
 
-        <span>
-          <strong>Record scores</strong>
-          <small>Update student grades</small>
-        </span>
-
-        <b>↗</b>
+  <b>↗</b>
+</a>
 
       </button>
 
 
-      <button class="action-tile">
+      <a class="action-tile" href="{% url 'attendance' %}">
+       <span class="action-symbol">✓</span>
 
-        <span class="action-symbol">✓</span>
+       <span>
+        <strong>Take attendance</strong>
+         <small>View attendance records</small>
+       </span>
 
-        <span>
-          <strong>Take attendance</strong>
-          <small>Mark today's attendance</small>
-        </span>
-
-        <b>↗</b>
-
+  <b>↗</b>
+</a>
       </button>
 
     </div>

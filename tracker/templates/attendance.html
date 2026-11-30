@@ -20,18 +20,110 @@ Attendance
     </p>
   </div>
 
+  <div>
+    <button class="button button-dark" type="button" disabled>
+      + Mark Attendance
+    </button>
+  </div>
+
 </section>
 
 
+<section class="stats-grid">
+
+  <div class="stat-card">
+    <p class="muted">Total Students</p>
+    <h2>—</h2>
+  </div>
+
+  <div class="stat-card">
+    <p class="muted">Present</p>
+    <h2>—</h2>
+  </div>
+
+  <div class="stat-card">
+    <p class="muted">Absent</p>
+    <h2>—</h2>
+  </div>
+
+  <div class="stat-card">
+    <p class="muted">Late</p>
+    <h2>—</h2>
+  </div>
+
+</section>
+
 <section class="panel">
 
-  <div class="empty-state">
+  <div class="panel-heading">
+    <div>
+      <h2>Attendance Records</h2>
+      <p class="muted">
+        View and monitor daily student attendance.
+      </p>
+    </div>
+  </div>
 
-    <h3>No attendance records</h3>
 
-    <p>
-      Attendance records will appear here once you start taking attendance.
-    </p>
+  <div class="student-toolbar">
+
+    <div class="student-search">
+      <label for="attendance-date">Select Date</label>
+      <input
+        type="date"
+        id="attendance-date"
+        disabled
+      >
+    </div>
+
+    <div class="student-search">
+      <label for="attendance-section">Select Section</label>
+      <select id="attendance-section" disabled>
+        <option value="">Select a section</option>
+      </select>
+    </div>
+
+  </div>
+
+
+  <div class="student-table-wrapper">
+
+    <table class="student-table">
+
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Section</th>
+          <th>Date</th>
+          <th>Attendance Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td colspan="5">
+
+            <div class="empty-state">
+
+              <div class="empty-state-icon">
+                <span>📅</span>
+              </div>
+
+              <h3>No attendance records</h3>
+
+              <p>
+                Attendance records will appear here once you
+                start recording student attendance.
+              </p>
+
+            </div>
+
+          </td>
+        </tr>
+      </tbody>
+
+    </table>
 
   </div>
 

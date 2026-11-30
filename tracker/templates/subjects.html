@@ -14,10 +14,22 @@ My Subjects
 
   <div>
     <p class="eyebrow">WORKSPACE</p>
+
     <h1>My Subjects</h1>
+
     <p class="muted">
       Manage the subjects you teach.
     </p>
+  </div>
+
+  <div>
+     <button
+       class="button button-dark"
+       type="button"
+       data-modal="subjectModal"
+>
+      <span>+</span> Add Subject
+    </button>
   </div>
 
 </section>
@@ -25,13 +37,39 @@ My Subjects
 
 <section class="panel">
 
+  <div class="panel-header">
+
+    <div>
+      <h2>Subjects</h2>
+
+      <p class="muted">
+        Your assigned and created subjects will appear here.
+      </p>
+    </div>
+
+  </div>
+
+
   <div class="empty-state">
+
+    <div class="empty-state-icon">
+      📚
+    </div>
 
     <h3>No subjects yet</h3>
 
     <p>
-      Your subjects will appear here once you add them.
+      You don't have any subjects added yet.
+      Start by adding your first subject.
     </p>
+
+    <button
+     class="button button-dark"
+     type="button"
+     data-modal="subjectModal"
+>
+    <span>+</span> Add Your First Subject
+    </button>
 
   </div>
 

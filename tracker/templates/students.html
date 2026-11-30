@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}
@@ -16,22 +17,139 @@ Student Records
     <p class="eyebrow">WORKSPACE</p>
     <h1>Student Records</h1>
     <p class="muted">
-      Manage student information and records.
+      Manage student information and academic records.
     </p>
+  </div>
+
+  <button
+    class="button button-dark"
+    type="button"
+    data-modal="studentModal"
+>
+    <span>+</span> Add Student
+  </button>
+
+</section>
+
+
+<section class="stats-grid student-stats">
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span>Total Students</span>
+      <span class="stat-icon">♧</span>
+    </div>
+    <div class="stat-value">—</div>
+    <div class="stat-foot">Student records</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span>Active Students</span>
+      <span class="stat-icon">✓</span>
+    </div>
+    <div class="stat-value">—</div>
+    <div class="stat-foot">Currently enrolled</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span>Sections</span>
+      <span class="stat-icon">▦</span>
+    </div>
+    <div class="stat-value">—</div>
+    <div class="stat-foot">Assigned sections</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span>Archived</span>
+      <span class="stat-icon">⌑</span>
+    </div>
+    <div class="stat-value">—</div>
+    <div class="stat-foot">Archived records</div>
   </div>
 
 </section>
 
 
-<section class="panel">
+<section class="panel student-records-panel">
 
-  <div class="empty-state">
+  <div class="panel-heading student-records-heading">
 
-    <h3>No students yet</h3>
+    <div>
+      <h2>All Students</h2>
+      <p class="muted" style="margin-top:6px;">
+        View and organize your student records.
+      </p>
+    </div>
 
-    <p>
-      Student records will appear here once you add students.
-    </p>
+  </div>
+
+
+  <div class="student-toolbar">
+
+    <div class="student-search">
+      <span>⌕</span>
+      <input
+        type="search"
+        placeholder="Search students or student number..."
+        aria-label="Search students"
+        disabled
+      >
+    </div>
+
+    <button class="button button-light" type="button" disabled>
+      Filter
+    </button>
+
+  </div>
+
+
+  <div class="student-table-wrapper">
+
+    <table class="student-table">
+
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Student Number</th>
+          <th>Section</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td colspan="5">
+
+            <div class="empty-state">
+
+              <div class="empty-state-icon">♧</div>
+
+              <h3>No students yet</h3>
+
+              <p>
+                Student records will appear here once you add students.
+                Start building your student directory when you're ready.
+              </p>
+
+              <button
+                class="button button-dark"
+                type="button"
+                data-modal="studentModal"
+              >
+                <span>+</span> Add Your First Student
+              </button>
+
+            </div>
+
+          </td>
+        </tr>
+      </tbody>
+
+    </table>
 
   </div>
 
