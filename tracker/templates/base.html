@@ -152,7 +152,19 @@
             <small>Faculty account</small>
 
           </div>
+          
+          <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
 
+            <button
+              type="submit"
+              class="logout-button"
+              aria-label="Log out"
+              title="Log out"
+            >
+              Logout
+            </button>
+          </form>
           <button
             class="icon-button"
             id="profileMenu"

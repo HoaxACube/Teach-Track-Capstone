@@ -822,3 +822,157 @@ body {
     gap: 12px;
   }
 }
+
+
+/* =====================================
+   AUTHENTICATION - LOGIN PAGE
+===================================== */
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    background: var(--paper);
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.login-brand-mark {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #171a19;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.login-brand > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.login-brand strong {
+    font-size: 20px;
+    letter-spacing: -.7px;
+}
+
+.login-brand small {
+    font: 9px "DM Mono", monospace;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+.login-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+}
+
+.login-card h1 {
+    margin: 0 0 9px;
+    font-size: 25px;
+    letter-spacing: -1px;
+}
+
+.login-description {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0 0 25px;
+}
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.login-field label {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.login-field input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fafaf7;
+    font: 12px "DM Sans", sans-serif;
+    outline: none;
+}
+
+.login-field input:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px #57958a20;
+}
+
+.login-submit {
+    width: 100%;
+    margin-top: 7px;
+    padding: 13px;
+}
+
+.login-error {
+    padding: 12px;
+    margin-bottom: 18px;
+    border-radius: 7px;
+    background: #f8e8e5;
+    color: #a4483d;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.login-footer {
+    margin-top: 25px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    font: 9px "DM Mono", monospace;
+    letter-spacing: 1px;
+    color: #969d96;
+}
+
+@media (max-width: 460px) {
+    .login-card {
+        padding: 24px 20px;
+    }
+
+    .login-card h1 {
+        font-size: 22px;
+    }
+}
+
+.logout-button {
+    border: 1px solid #46514b;
+    border-radius: 6px;
+    background: transparent;
+    color: #c5cec7;
+    padding: 7px 9px;
+    font: 10px "DM Sans", sans-serif;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: #303b36;
+    color: #fff;
+}
