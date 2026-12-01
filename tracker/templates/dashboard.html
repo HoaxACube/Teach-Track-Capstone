@@ -103,7 +103,7 @@ Dashboard
       <span class="stat-icon">♙</span>
     </div>
 
-    <div class="stat-value">00</div>
+    <div class="stat-value">{{ total_students }}</div>
 
     <div class="stat-foot">
       <span class="stat-dot teal"></span>
@@ -234,7 +234,7 @@ Dashboard
 
       <h2>
         My subjects
-        <span class="count-badge">0 subjects</span>
+        <span class="count-badge">{{ total_subjects }} subjects</span>
       </h2>
     </div>
 
@@ -250,12 +250,30 @@ Dashboard
 
   <div class="subject-grid">
 
+  {% for subject in my_subjects %}
+
+    <article class="panel">
+
+      <h3>{{ subject.subject_name }}</h3>
+
+      <p class="muted">
+        Subject Code: {{ subject.subject_code }}
+      </p>
+
+      <p>
+        {{ subject.description|default:"No description available." }}
+      </p>
+
+    </article>
+
+  {% empty %}
+
     <div class="empty-state">
 
       <h3>No subjects yet</h3>
 
       <p>
-        Add your first subject to start organizing your classes.
+        You don't have any assigned subjects yet.
       </p>
 
       <a
@@ -267,7 +285,9 @@ Dashboard
 
     </div>
 
-  </div>
+  {% endfor %}
+
+</div>
 
 </section>
 

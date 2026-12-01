@@ -1,11 +1,36 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 
+from .models import (
+    TeacherProfile,
+    Student,
+    Subject,
+    Section,
+    TeachingAssignment,
+    LessonPlan,
+    Assessment,
+    Grade,
+    Attendance,
+)
 
 @login_required
 def dashboard(request):
-    return render(request, "dashboard.html")
+    total_students = Student.objects.count()
+    total_teachers = TeacherProfile.objects.count()
+    total_subjects = Subject.objects.count()
 
+    my_subjects = Subject.objects.filter(
+        teaching_assignments__teacher__user=request.user
+    ).distinct()
+
+    context = {
+        "total_students": total_students,
+        "total_teachers": total_teachers,
+        "total_subjects": total_subjects,
+        "my_subjects": my_subjects,
+    }
+
+    return render(request, "dashboard.html", context)
 
 @login_required
 def subjects(request):

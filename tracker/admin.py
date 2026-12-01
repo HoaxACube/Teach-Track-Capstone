@@ -13,6 +13,8 @@ from .models import (
     Attendance,
 )
 
+#johnson
+#accountno.1
 
 # TEACHER
 @admin.register(TeacherProfile)
