@@ -973,3 +973,42 @@ body {
     background: #303b36;
     color: #fff;
 }
+
+/* REGISTRATION PAGE */
+
+.login-role-select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fafaf7;
+    font: 12px "DM Sans", sans-serif;
+    outline: none;
+    cursor: pointer;
+}
+
+.login-role-select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px #57958a20;
+}
+
+.login-register {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.login-register a {
+    color: var(--teal);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-register a:hover {
+    text-decoration: underline;
+}
+
+[hidden] {
+    display: none !important;
+}

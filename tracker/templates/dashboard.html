@@ -52,11 +52,11 @@ Dashboard
       <span class="stat-icon">◷</span>
     </div>
 
-    <div class="stat-value">—</div>
+    <div class="stat-value">{{ incomplete_attendance_count }}</div>
 
     <div class="stat-foot">
       <span class="stat-dot pale"></span>
-      No records yet
+      Needs attendance today
     </div>
 
   </article>
@@ -69,7 +69,7 @@ Dashboard
       <span class="stat-icon">▤</span>
     </div>
 
-    <div class="stat-value">00</div>
+    <div class="stat-value">{{ ungraded_quizzes_count }}</div>
 
     <div class="stat-foot">
       <span class="stat-dot amber"></span>
@@ -86,7 +86,7 @@ Dashboard
       <span class="stat-icon">▧</span>
     </div>
 
-    <div class="stat-value">00</div>
+    <div class="stat-value">{{ lesson_plans_due_count }}</div>
 
     <div class="stat-foot">
       <span class="stat-dot green"></span>
@@ -137,15 +137,40 @@ Dashboard
     </div>
 
 
-    <div class="empty-state">
+        {% for activity in recent_activity %}
 
-      <h3>No classes scheduled</h3>
+      <div class="activity-row">
 
-      <p>
-        Your classes will appear here once you add your subjects and sections.
-      </p>
+        <span class="activity-icon {{ activity.icon_class }}">
+          {{ activity.icon }}
+        </span>
 
-    </div>
+        <div>
+          <strong>{{ activity.type }}</strong>
+          <small>
+            {{ activity.title }} · {{ activity.detail }}
+          </small>
+        </div>
+
+        <span class="activity-check">
+          {{ activity.date|date:"M d" }}
+        </span>
+
+      </div>
+
+    {% empty %}
+
+      <div class="empty-state">
+
+        <h3>No recent activity</h3>
+
+        <p>
+          Your activity will appear here as you use Teach Track.
+        </p>
+
+      </div>
+
+    {% endfor %}
 
   </article>
 
@@ -328,20 +353,39 @@ Dashboard
         <h2>Reminders</h2>
       </div>
 
-      <span class="reminder-count">0</span>
+            <span class="reminder-count">{{ reminders|length }}</span>
 
     </div>
 
 
-    <div class="empty-state">
+        {% for reminder in reminders %}
 
-      <h3>No reminders</h3>
+      <div class="reminder">
 
-      <p>
-        You're all caught up.
-      </p>
+        <span class="reminder-mark {{ reminder.icon_class }}">
+          {{ reminder.icon }}
+        </span>
 
-    </div>
+        <div>
+          <strong>{{ reminder.title }}</strong>
+          <small>{{ reminder.detail }}</small>
+        </div>
+
+      </div>
+
+    {% empty %}
+
+      <div class="empty-state">
+
+        <h3>No reminders</h3>
+
+        <p>
+          You're all caught up.
+        </p>
+
+      </div>
+
+    {% endfor %}
 
   </article>
 

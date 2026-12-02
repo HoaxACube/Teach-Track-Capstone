@@ -1,0 +1,264 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | TeachTrack</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/teachtrack.css' %}">
+</head>
+
+<body class="login-page">
+
+    <main class="login-container">
+
+        <section class="login-brand">
+
+            <div class="login-brand-mark">T</div>
+
+            <div>
+                <strong>TeachTrack</strong>
+                <small>ACADEMIC MANAGEMENT</small>
+            </div>
+
+        </section>
+
+        <section class="login-card">
+
+            <p class="eyebrow">GET STARTED</p>
+
+            <h1>Create your account</h1>
+
+            <p class="login-description">
+                Register to access your TeachTrack workspace.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="login-error">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <!-- ACCOUNT TYPE -->
+
+                <div class="login-field">
+
+                    <label for="role">Account Type</label>
+
+                    <select
+                        name="role"
+                        id="role"
+                        class="login-role-select"
+                        required
+                    >
+                        <option value="">Select account type</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="student">Student</option>
+                    </select>
+
+                </div>
+
+                <!-- TEACHER INFORMATION -->
+
+                <div id="teacher-fields" hidden>
+
+                    <div class="login-field">
+
+                        <label for="first_name">First Name</label>
+
+                        <input
+                            type="text"
+                            name="first_name"
+                            id="first_name"
+                            placeholder="Enter your first name"
+                            autocomplete="given-name"
+                        >
+
+                    </div>
+
+                    <div class="login-field">
+
+                        <label for="last_name">Last Name</label>
+
+                        <input
+                            type="text"
+                            name="last_name"
+                            id="last_name"
+                            placeholder="Enter your last name"
+                            autocomplete="family-name"
+                        >
+
+                    </div>
+
+                    <div class="login-field">
+
+                        <label for="employee_id">Employee ID</label>
+
+                        <input
+                            type="text"
+                            name="employee_id"
+                            id="employee_id"
+                            placeholder="Enter your Employee ID"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- STUDENT INFORMATION -->
+
+                <div id="student-fields" hidden>
+
+                    <div class="login-field">
+
+                        <label for="student_id">Student ID</label>
+
+                        <input
+                            type="text"
+                            name="student_id"
+                            id="student_id"
+                            placeholder="Enter your existing Student ID"
+                        >
+
+                    </div>
+
+                    <p class="login-description">
+                        Use the Student ID assigned to you by your school.
+                    </p>
+
+                </div>
+
+                <!-- SHARED ACCOUNT INFORMATION -->
+
+                <div class="login-field">
+
+                    <label for="username">Username</label>
+
+                    <input
+                        type="text"
+                        name="username"
+                        id="username"
+                        placeholder="Choose a username"
+                        autocomplete="username"
+                        required
+                    >
+
+                </div>
+
+                <div class="login-field">
+
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        name="email"
+                        id="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+                <div class="login-field">
+
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        placeholder="Create a password"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                </div>
+
+                <div class="login-field">
+
+                    <label for="confirm_password">Confirm Password</label>
+
+                    <input
+                        type="password"
+                        name="confirm_password"
+                        id="confirm_password"
+                        placeholder="Confirm your password"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="button button-dark login-submit"
+                >
+                    Create Account
+                </button>
+
+            </form>
+
+            <div class="login-register">
+
+                <p>
+                    Already have an account?
+                    <a href="{% url 'login' %}">Sign in</a>
+                </p>
+
+            </div>
+
+            <div class="login-footer">
+                TEACHTRACK ACADEMIC MANAGEMENT
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        const roleSelect = document.getElementById("role");
+
+        const teacherFields = document.getElementById("teacher-fields");
+        const studentFields = document.getElementById("student-fields");
+
+        function updateRegistrationFields() {
+
+            const selectedRole = roleSelect.value;
+
+            teacherFields.hidden = selectedRole !== "teacher";
+            studentFields.hidden = selectedRole !== "student";
+
+            teacherFields.querySelectorAll("input").forEach(input => {
+                input.required = selectedRole === "teacher";
+            });
+
+            studentFields.querySelectorAll("input").forEach(input => {
+                input.required = selectedRole === "student";
+            });
+
+        }
+
+        roleSelect.addEventListener("change", updateRegistrationFields);
+
+        updateRegistrationFields();
+
+    </script>
+
+</body>
+</html>

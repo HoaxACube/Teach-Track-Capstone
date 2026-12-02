@@ -12,6 +12,12 @@ urlpatterns = [
         ),
         name="login"
     ),
+    
+    path(
+        "register/",
+        views.register,
+        name="register"
+    ),
 
     path(
         "logout/",
