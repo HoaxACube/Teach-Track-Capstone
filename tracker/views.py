@@ -8,8 +8,17 @@ from django.db.models import Q
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
 from django.db.models.deletion import ProtectedError
+from django.core.exceptions import ValidationError
+from decimal import Decimal, InvalidOperation
 
-from .forms import StudentForm, SubjectForm, TeachingAssignmentForm
+from .forms import (
+    StudentForm,
+    SubjectForm,
+    TeachingAssignmentForm,
+    LessonPlanForm,
+    AssessmentForm,
+    AttendanceSessionForm,
+)
 
 from .models import (
     TeacherProfile,
@@ -349,6 +358,128 @@ def lesson_plans(request):
 
 
 
+
+
+def _lesson_plan_assignments_for_user(user):
+    if _is_admin_user(user):
+        assignments = TeachingAssignment.objects.all()
+    elif hasattr(user, "teacher_profile"):
+        assignments = TeachingAssignment.objects.filter(
+            teacher__user=user
+        )
+    else:
+        raise PermissionDenied
+
+    return assignments.select_related(
+        "teacher__user",
+        "subject",
+        "section",
+        "academic_year",
+    ).order_by(
+        "-academic_year__start_date",
+        "subject__subject_code",
+        "section__section_name",
+    )
+
+
+def _lesson_plan_queryset_for_user(user):
+    assignments = _lesson_plan_assignments_for_user(user)
+    return LessonPlan.objects.filter(
+        teaching_assignment__in=assignments
+    ).select_related(
+        "teaching_assignment__teacher__user",
+        "teaching_assignment__subject",
+        "teaching_assignment__section",
+        "teaching_assignment__academic_year",
+    )
+
+
+def _lesson_plan_page_context(request, form=None, editing_lesson_plan=None):
+    assignments = _lesson_plan_assignments_for_user(request.user)
+    lesson_plans = _lesson_plan_queryset_for_user(request.user).order_by(
+        "planned_date",
+        "title",
+    )
+
+    lesson_form = form or LessonPlanForm()
+    lesson_form.fields["teaching_assignment"].queryset = assignments
+
+    return {
+        "lesson_plans": lesson_plans,
+        "lesson_form": lesson_form,
+        "editing_lesson_plan": editing_lesson_plan,
+        "can_manage_lesson_plans": _is_admin_user(request.user),
+        "has_teaching_assignments": assignments.exists(),
+    }
+
+
+@login_required
+def lesson_plans(request):
+    assignments = _lesson_plan_assignments_for_user(request.user)
+
+    if request.method == "POST":
+        form = LessonPlanForm(request.POST)
+        form.fields["teaching_assignment"].queryset = assignments
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Lesson plan created successfully.")
+            return redirect("lesson_plans")
+
+        context = _lesson_plan_page_context(request, form=form)
+        context["open_lesson_modal"] = True
+        return render(request, "lesson_plans.html", context)
+
+    return render(
+        request,
+        "lesson_plans.html",
+        _lesson_plan_page_context(request),
+    )
+
+
+@login_required
+def lesson_plan_edit(request, pk):
+    lesson_plan = get_object_or_404(
+        _lesson_plan_queryset_for_user(request.user),
+        pk=pk,
+    )
+    assignments = _lesson_plan_assignments_for_user(request.user)
+
+    if request.method == "POST":
+        form = LessonPlanForm(request.POST, instance=lesson_plan)
+        form.fields["teaching_assignment"].queryset = assignments
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Lesson plan updated successfully.")
+            return redirect("lesson_plans")
+    else:
+        form = LessonPlanForm(instance=lesson_plan)
+        form.fields["teaching_assignment"].queryset = assignments
+
+    context = _lesson_plan_page_context(
+        request,
+        form=form,
+        editing_lesson_plan=lesson_plan,
+    )
+    context["open_lesson_modal"] = True
+    return render(request, "lesson_plans.html", context)
+
+
+@login_required
+def lesson_plan_delete(request, pk):
+    if request.method != "POST":
+        raise PermissionDenied
+
+    lesson_plan = get_object_or_404(
+        _lesson_plan_queryset_for_user(request.user),
+        pk=pk,
+    )
+    lesson_plan.delete()
+    messages.success(request, "Lesson plan deleted successfully.")
+    return redirect("lesson_plans")
+
+
 @login_required
 def students(request):
     is_admin = (
@@ -446,15 +577,460 @@ def students(request):
 
 
 
+
+def _assessment_assignments_for_user(user):
+    if _is_admin_user(user):
+        assignments = TeachingAssignment.objects.all()
+    elif hasattr(user, "teacher_profile"):
+        assignments = TeachingAssignment.objects.filter(teacher__user=user)
+    else:
+        raise PermissionDenied
+
+    return assignments.select_related(
+        "teacher__user", "subject", "section", "academic_year"
+    ).order_by(
+        "-academic_year__start_date", "subject__subject_code", "section__section_name"
+    )
+
+
+def _assessment_queryset_for_user(user):
+    return Assessment.objects.filter(
+        teaching_assignment__in=_assessment_assignments_for_user(user)
+    ).select_related(
+        "teaching_assignment__teacher__user",
+        "teaching_assignment__subject",
+        "teaching_assignment__section",
+        "teaching_assignment__academic_year",
+    )
+
+
+def _grades_page_context(user, form=None, editing_assessment=None):
+    assignments = _assessment_assignments_for_user(user)
+
+    assessments = _assessment_queryset_for_user(user).order_by(
+        "-assessment_date", "-date_created"
+    )
+
+    assessment_form = form or AssessmentForm()
+    assessment_form.fields["teaching_assignment"].queryset = assignments
+
+    total_graded = 0
+    total_pending = 0
+
+    for assessment in assessments:
+        section_students = Student.objects.filter(
+            section=assessment.teaching_assignment.section
+        )
+        graded_count = Grade.objects.filter(assessment=assessment).count()
+        total_graded += graded_count
+        total_pending += max(section_students.count() - graded_count, 0)
+
+    return {
+        "assessments": assessments,
+        "assessment_form": assessment_form,
+        "editing_assessment": editing_assessment,
+        "can_manage_assessments": True,
+        "total_assessments": assessments.count(),
+        "total_subjects": assessments.values(
+            "teaching_assignment__subject_id"
+        ).distinct().count(),
+        "graded_students": total_graded,
+        "pending_grades": total_pending,
+        "has_teaching_assignments": assignments.exists(),
+    }
+
+
 @login_required
 def grades(request):
-    return render(request, "grades.html")
+    assignments = _assessment_assignments_for_user(request.user)
+
+    if request.method == "POST":
+        form = AssessmentForm(request.POST)
+        form.fields["teaching_assignment"].queryset = assignments
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Assessment created successfully.")
+            return redirect("grades")
+
+        context = _grades_page_context(request.user, form=form)
+        context["open_assessment_modal"] = True
+        return render(request, "grades.html", context)
+
+    return render(request, "grades.html", _grades_page_context(request.user))
+
+
+@login_required
+def assessment_edit(request, pk):
+    assessment = get_object_or_404(
+        _assessment_queryset_for_user(request.user),
+        pk=pk,
+    )
+    assignments = _assessment_assignments_for_user(request.user)
+
+    if request.method == "POST":
+        form = AssessmentForm(request.POST, instance=assessment)
+        form.fields["teaching_assignment"].queryset = assignments
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Assessment updated successfully.")
+            return redirect("grades")
+    else:
+        form = AssessmentForm(instance=assessment)
+        form.fields["teaching_assignment"].queryset = assignments
+
+    context = _grades_page_context(
+        request.user,
+        form=form,
+        editing_assessment=assessment,
+    )
+    context["open_assessment_modal"] = True
+    return render(request, "grades.html", context)
+
+
+@login_required
+def assessment_delete(request, pk):
+    if request.method != "POST":
+        raise PermissionDenied
+
+    assessment = get_object_or_404(
+        _assessment_queryset_for_user(request.user),
+        pk=pk,
+    )
+    try:
+        assessment.delete()
+        messages.success(request, "Assessment deleted successfully.")
+    except ProtectedError:
+        messages.error(
+            request,
+            "This assessment cannot be deleted because grades have already been recorded."
+        )
+    return redirect("grades")
+
+
+@login_required
+def assessment_gradebook(request, pk):
+    assessment = get_object_or_404(
+        _assessment_queryset_for_user(request.user),
+        pk=pk,
+    )
+    students = Student.objects.filter(
+        section=assessment.teaching_assignment.section
+    ).select_related("section").order_by("last_name", "first_name")
+
+    existing_grades = {
+        grade.student_id: grade
+        for grade in Grade.objects.filter(assessment=assessment)
+    }
+
+    if request.method == "POST":
+        valid_entries = []
+        errors = []
+
+        for student in students:
+            raw_score = request.POST.get(f"score_{student.pk}", "").strip()
+            remarks = request.POST.get(f"remarks_{student.pk}", "").strip()
+
+            if raw_score == "":
+                continue
+
+            try:
+                score = Decimal(raw_score)
+            except (InvalidOperation, TypeError):
+                errors.append(f"Enter a valid score for {student.first_name} {student.last_name}.")
+                continue
+
+            if score < 0:
+                errors.append(f"Score for {student.first_name} {student.last_name} cannot be negative.")
+                continue
+
+            if score > assessment.total_points:
+                errors.append(
+                    f"Score for {student.first_name} {student.last_name} "
+                    f"cannot exceed {assessment.total_points}."
+                )
+                continue
+
+            valid_entries.append((student, score, remarks))
+
+        if errors:
+            for error in errors:
+                messages.error(request, error)
+        elif not valid_entries:
+            messages.warning(request, "Enter at least one score before saving.")
+        else:
+            try:
+                with transaction.atomic():
+                    for student, score, remarks in valid_entries:
+                        grade = existing_grades.get(student.pk)
+                        if grade is None:
+                            grade = Grade(
+                                assessment=assessment,
+                                student=student,
+                                score=score,
+                                remarks=remarks,
+                            )
+                        else:
+                            grade.score = score
+                            grade.remarks = remarks
+
+                        grade.full_clean()
+                        grade.save()
+
+                messages.success(request, "Grades saved successfully.")
+                return redirect("assessment_gradebook", pk=assessment.pk)
+            except ValidationError as error:
+                messages.error(request, f"Unable to save grades: {error}")
+
+    grade_rows = []
+    percentages = []
+
+    for student in students:
+        grade = existing_grades.get(student.pk)
+        percentage = None
+        if grade is not None:
+            percentage = (grade.score / assessment.total_points) * Decimal("100")
+            percentages.append(percentage)
+
+        grade_rows.append({
+            "student": student,
+            "grade": grade,
+            "percentage": percentage,
+        })
+
+    average_percentage = (
+        sum(percentages) / len(percentages)
+        if percentages else None
+    )
+
+    context = {
+        "assessment": assessment,
+        "grade_rows": grade_rows,
+        "total_students": students.count(),
+        "graded_count": len(percentages),
+        "pending_count": students.count() - len(percentages),
+        "average_percentage": average_percentage,
+        "highest_percentage": max(percentages) if percentages else None,
+        "lowest_percentage": min(percentages) if percentages else None,
+    }
+    return render(request, "gradebook.html", context)
+
+
+
+
+
+def _attendance_assignments_for_user(user):
+    if _is_admin_user(user):
+        assignments = TeachingAssignment.objects.all()
+    elif hasattr(user, "teacher_profile"):
+        assignments = TeachingAssignment.objects.filter(
+            teacher__user=user
+        )
+    else:
+        raise PermissionDenied
+
+    return assignments.select_related(
+        "teacher__user",
+        "subject",
+        "section",
+        "academic_year",
+    ).order_by(
+        "-academic_year__start_date",
+        "subject__subject_code",
+        "section__section_name",
+    )
 
 
 @login_required
 def attendance(request):
-    return render(request, "attendance.html")
+    from django.utils import timezone
 
+    assignments = _attendance_assignments_for_user(request.user)
+
+    selected_assignment = None
+    selected_date = timezone.localdate()
+
+    if request.method == "POST":
+        session_form = AttendanceSessionForm(
+            request.POST,
+            assignments=assignments,
+        )
+
+        if session_form.is_valid():
+            selected_assignment = session_form.cleaned_data[
+                "teaching_assignment"
+            ]
+            selected_date = session_form.cleaned_data["attendance_date"]
+
+            students = Student.objects.filter(
+                section=selected_assignment.section
+            ).order_by("last_name", "first_name")
+
+            try:
+                with transaction.atomic():
+                    for student in students:
+                        status = request.POST.get(
+                            f"status_{student.pk}", ""
+                        )
+                        remarks = request.POST.get(
+                            f"remarks_{student.pk}", ""
+                        ).strip()
+
+                        valid_statuses = dict(Attendance.STATUS_CHOICES)
+
+                        if status not in valid_statuses:
+                            raise ValidationError(
+                                f"Please select a valid attendance status "
+                                f"for {student.first_name} {student.last_name}."
+                            )
+
+                        record, created = Attendance.objects.get_or_create(
+                            student=student,
+                            teaching_assignment=selected_assignment,
+                            attendance_date=selected_date,
+                            defaults={
+                                "status": status,
+                                "remarks": remarks,
+                            },
+                        )
+
+                        if not created:
+                            record.status = status
+                            record.remarks = remarks
+
+                        record.full_clean()
+                        record.save()
+
+                messages.success(
+                    request,
+                    "Attendance saved successfully."
+                )
+                return redirect(
+                    f"{request.path}?assignment={selected_assignment.pk}"
+                    f"&date={selected_date.isoformat()}"
+                )
+
+            except ValidationError as error:
+                messages.error(request, str(error))
+            except Exception:
+                messages.error(
+                    request,
+                    "Unable to save attendance. Please try again."
+                )
+
+        else:
+            messages.error(
+                request,
+                "Please select a valid teaching assignment and date."
+            )
+
+    else:
+        assignment_id = request.GET.get("teaching_assignment")
+        date_value = request.GET.get("date")
+
+        if date_value:
+            from datetime import date
+
+            try:
+                selected_date = date.fromisoformat(date_value)
+            except ValueError:
+                selected_date = timezone.localdate()
+
+        if assignment_id:
+            selected_assignment = assignments.filter(
+                pk=assignment_id
+            ).first()
+
+        session_form = AttendanceSessionForm(
+            assignments=assignments,
+            initial={
+                "teaching_assignment": selected_assignment,
+                "attendance_date": selected_date,
+            },
+        )
+
+    students = Student.objects.none()
+    existing_attendance = {}
+    attendance_records = Attendance.objects.filter(
+        teaching_assignment__in=assignments
+    ).select_related(
+        "student",
+        "teaching_assignment__subject",
+        "teaching_assignment__section",
+        "teaching_assignment__teacher",
+    ).order_by(
+        "-attendance_date",
+        "student__last_name",
+    )[:100]
+
+    statistics = {
+        "total_students": 0,
+        "present": 0,
+        "absent": 0,
+        "late": 0,
+        "excused": 0,
+        "attendance_percentage": 0,
+    }
+
+    if selected_assignment:
+        students = Student.objects.filter(
+            section=selected_assignment.section
+        ).order_by("last_name", "first_name")
+
+        records = Attendance.objects.filter(
+            teaching_assignment=selected_assignment,
+            attendance_date=selected_date,
+        ).select_related("student")
+
+        existing_attendance = {
+            record.student_id: record
+            for record in records
+        }
+
+        statistics["total_students"] = students.count()
+
+        for record in records:
+            statistics[record.status] += 1
+
+        counted = (
+            statistics["present"]
+            + statistics["absent"]
+            + statistics["late"]
+        )
+
+        if counted:
+            statistics["attendance_percentage"] = round(
+                (
+                    statistics["present"]
+                    + statistics["late"]
+                ) / counted * 100,
+                2,
+            )
+    student_rows = []
+
+    if selected_assignment:
+        for student in students:
+            student_rows.append({
+                "student": student,
+                "attendance": existing_attendance.get(student.pk),
+            })
+            
+    return render(
+        request,
+        "attendance.html",
+        {
+            "session_form": session_form,
+            "assignments": assignments,
+            "selected_assignment": selected_assignment,
+            "selected_date": selected_date,
+            "students": students,
+            "existing_attendance": existing_attendance,
+            "attendance_records": attendance_records,
+            "statistics": statistics,
+            "has_teaching_assignments": assignments.exists(),
+            "can_manage_attendance": _is_admin_user(request.user),
+        },
+    )
 
 @login_required
 def settings(request):

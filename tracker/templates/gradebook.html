@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}TeachTrack | Gradebook{% endblock %}
+{% block page_name %}Gradebook{% endblock %}
+
+{% block content %}
+<section class="welcome-row">
+  <div>
+    <p class="eyebrow">GRADEBOOK</p>
+    <h1>{{ assessment.title }}</h1>
+    <p class="muted">
+      {{ assessment.teaching_assignment.subject.subject_code }} —
+      {{ assessment.teaching_assignment.subject.subject_name }} ·
+      {{ assessment.teaching_assignment.section.section_name }} ·
+      {{ assessment.teaching_assignment.academic_year.name }}
+    </p>
+    <p class="muted">{{ assessment.get_assessment_type_display }} · {{ assessment.assessment_date|date:"M d, Y" }} · {{ assessment.total_points }} points</p>
+  </div>
+  <a class="button button-light" href="{% url 'grades' %}">← Back to Assessments</a>
+</section>
+
+{% if messages %}
+  {% for message in messages %}
+    <p class="student-message {% if message.tags == 'error' %}message-error{% endif %}">{{ message }}</p>
+  {% endfor %}
+{% endif %}
+
+<section class="stats-grid">
+  <div class="stat-card"><p class="muted">Students</p><h2>{{ total_students }}</h2></div>
+  <div class="stat-card"><p class="muted">Graded</p><h2>{{ graded_count }}</h2></div>
+  <div class="stat-card"><p class="muted">Pending</p><h2>{{ pending_count }}</h2></div>
+  <div class="stat-card">
+    <p class="muted">Class Average</p>
+    <h2>{% if average_percentage is not None %}{{ average_percentage|floatformat:2 }}%{% else %}—{% endif %}</h2>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h2>Student Scores</h2>
+      <p class="muted">Enter scores out of {{ assessment.total_points }}. Percentages are calculated as (score ÷ total points) × 100.</p>
+    </div>
+    <span class="subject-count">{{ graded_count }} / {{ total_students }} graded</span>
+  </div>
+
+  {% if grade_rows %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="student-table-wrapper">
+      <table class="student-table">
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Student Name</th>
+            <th>Score / {{ assessment.total_points }}</th>
+            <th>Percentage</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in grade_rows %}
+          <tr>
+            <td>{{ row.student.student_id }}</td>
+            <td>{{ row.student.first_name }} {{ row.student.last_name }}</td>
+            <td>
+              <input class="grade-score-input" type="number" name="score_{{ row.student.pk }}"
+                     min="0" max="{{ assessment.total_points }}" step="0.01"
+                     value="{% if row.grade %}{{ row.grade.score }}{% endif %}"
+                     placeholder="Not graded">
+            </td>
+            <td>
+              {% if row.percentage is not None %}{{ row.percentage|floatformat:2 }}%{% else %}<span class="muted">Pending</span>{% endif %}
+            </td>
+            <td>
+              <input class="grade-remarks-input" type="text" name="remarks_{{ row.student.pk }}"
+                     value="{% if row.grade %}{{ row.grade.remarks }}{% endif %}" placeholder="Optional remarks">
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="gradebook-footer">
+      <p class="muted">Leave a score blank to leave that student's grade unchanged.</p>
+      <button type="submit" class="button button-dark">Save Grades</button>
+    </div>
+  </form>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">♙</div>
+      <h3>No students in this section</h3>
+      <p>Add student records to {{ assessment.teaching_assignment.section.section_name }} before entering grades.</p>
+    </div>
+  {% endif %}
+</section>
+
+{% if highest_percentage is not None %}
+<section class="panel gradebook-summary">
+  <h2>Class Performance</h2>
+  <div class="stats-grid">
+    <div class="stat-card"><p class="muted">Highest</p><h2>{{ highest_percentage|floatformat:2 }}%</h2></div>
+    <div class="stat-card"><p class="muted">Lowest</p><h2>{{ lowest_percentage|floatformat:2 }}%</h2></div>
+    <div class="stat-card"><p class="muted">Average</p><h2>{{ average_percentage|floatformat:2 }}%</h2></div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

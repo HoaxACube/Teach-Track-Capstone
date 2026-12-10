@@ -1,131 +1,351 @@
+
 {% extends "base.html" %}
 
-{% block title %}
-TeachTrack | Attendance
-{% endblock %}
-
-{% block page_name %}
-Attendance
-{% endblock %}
+{% block title %}TeachTrack | Attendance{% endblock %}
+{% block page_name %}Attendance{% endblock %}
 
 {% block content %}
 
 <section class="welcome-row">
-
-  <div>
-    <p class="eyebrow">WORKSPACE</p>
-    <h1>Attendance</h1>
-    <p class="muted">
-      Record and monitor student attendance.
-    </p>
-  </div>
-
-  <div>
-    <button class="button button-dark" type="button" disabled>
-      + Mark Attendance
-    </button>
-  </div>
-
-</section>
-
-
-<section class="stats-grid">
-
-  <div class="stat-card">
-    <p class="muted">Total Students</p>
-    <h2>—</h2>
-  </div>
-
-  <div class="stat-card">
-    <p class="muted">Present</p>
-    <h2>—</h2>
-  </div>
-
-  <div class="stat-card">
-    <p class="muted">Absent</p>
-    <h2>—</h2>
-  </div>
-
-  <div class="stat-card">
-    <p class="muted">Late</p>
-    <h2>—</h2>
-  </div>
-
-</section>
-
-<section class="panel">
-
-  <div class="panel-heading">
     <div>
-      <h2>Attendance Records</h2>
-      <p class="muted">
-        View and monitor daily student attendance.
-      </p>
+        <p class="eyebrow">ACADEMIC MANAGEMENT</p>
+        <h1>Attendance</h1>
+        <p class="muted">Record and monitor student attendance.</p>
     </div>
-  </div>
+</section>
 
-
-  <div class="student-toolbar">
-
-    <div class="student-search">
-      <label for="attendance-date">Select Date</label>
-      <input
-        type="date"
-        id="attendance-date"
-        disabled
-      >
+{% if messages %}
+    <div class="attendance-messages">
+        {% for message in messages %}
+            <div class="attendance-message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
     </div>
+{% endif %}
 
-    <div class="student-search">
-      <label for="attendance-section">Select Section</label>
-      <select id="attendance-section" disabled>
-        <option value="">Select a section</option>
-      </select>
+<section class="stats-grid attendance-stats">
+
+    <div class="stat-card">
+        <p class="muted">Total Students</p>
+        <h2>{{ statistics.total_students }}</h2>
     </div>
 
-  </div>
+    <div class="stat-card">
+        <p class="muted">Present</p>
+        <h2>{{ statistics.present }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p class="muted">Absent</p>
+        <h2>{{ statistics.absent }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p class="muted">Late</p>
+        <h2>{{ statistics.late }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p class="muted">Excused</p>
+        <h2>{{ statistics.excused }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p class="muted">Attendance Rate</p>
+        <h2>{{ statistics.attendance_percentage }}%</h2>
+    </div>
+
+</section>
 
 
-  <div class="student-table-wrapper">
+<section class="panel attendance-panel">
 
-    <table class="student-table">
+    <div class="panel-heading">
+        <div>
+            <h2>Select Attendance Session</h2>
+            <p class="muted">
+                Choose a teaching assignment and attendance date.
+            </p>
+        </div>
+    </div>
 
-      <thead>
-        <tr>
-          <th>Student</th>
-          <th>Section</th>
-          <th>Date</th>
-          <th>Attendance Status</th>
-          <th>Action</th>
-        </tr>
-      </thead>
+    {% if has_teaching_assignments %}
 
-      <tbody>
-        <tr>
-          <td colspan="5">
+        <form method="GET" class="attendance-session-form">
 
-            <div class="empty-state">
-
-              <div class="empty-state-icon">
-                <span>📅</span>
-              </div>
-
-              <h3>No attendance records</h3>
-
-              <p>
-                Attendance records will appear here once you
-                start recording student attendance.
-              </p>
-
+            <div class="attendance-field">
+                <label for="{{ session_form.teaching_assignment.id_for_label }}">
+                    Teaching Assignment
+                </label>
+                {{ session_form.teaching_assignment }}
             </div>
 
-          </td>
-        </tr>
-      </tbody>
+            <div class="attendance-field">
+                <label for="{{ session_form.attendance_date.id_for_label }}">
+                    Attendance Date
+                </label>
+                {{ session_form.attendance_date }}
+            </div>
 
-    </table>
+            <button type="submit" class="button button-dark">
+                Load Students
+            </button>
 
-  </div>
+        </form>
+
+        {% if selected_assignment %}
+
+            <div class="attendance-session-info">
+                <div>
+                    <span class="muted">SUBJECT</span>
+                    <strong>{{ selected_assignment.subject.subject_name }}</strong>
+                </div>
+
+                <div>
+                    <span class="muted">SECTION</span>
+                    <strong>{{ selected_assignment.section.section_name }}</strong>
+                </div>
+
+                <div>
+                    <span class="muted">DATE</span>
+                    <strong>{{ selected_date|date:"F d, Y" }}</strong>
+                </div>
+            </div>
+
+            <div class="attendance-table-heading">
+                <div>
+                    <h2>Student Attendance Sheet</h2>
+                    <p class="muted">
+                        Select an attendance status for every student.
+                        Existing records can be updated.
+                    </p>
+                </div>
+
+                <span class="count-badge">
+                    {{ statistics.total_students }} Students
+                </span>
+            </div>
+
+            {% if student_rows %}
+
+                <form method="POST" class="attendance-save-form">
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="teaching_assignment"
+                        value="{{ selected_assignment.pk }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="attendance_date"
+                        value="{{ selected_date|date:'Y-m-d' }}"
+                    >
+
+                    <div class="student-table-wrapper">
+                        <table class="student-table attendance-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    <th>Attendance Status</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for row in student_rows %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ row.student.student_id }}</strong>
+                                        </td>
+
+                                        <td>
+                                            {{ row.student.last_name }},
+                                            {{ row.student.first_name }}
+                                            {{ row.student.middle_name|default:"" }}
+                                        </td>
+
+                                        <td>
+                                            <select
+                                                name="status_{{ row.student.pk }}"
+                                                class="attendance-status-select"
+                                                required
+                                            >
+                                                <option value="">Select status</option>
+
+                                                <option value="present"
+                                                    {% if row.attendance.status == "present" %}selected{% endif %}>
+                                                    Present
+                                                </option>
+
+                                                <option value="absent"
+                                                    {% if row.attendance.status == "absent" %}selected{% endif %}>
+                                                    Absent
+                                                </option>
+
+                                                <option value="late"
+                                                    {% if row.attendance.status == "late" %}selected{% endif %}>
+                                                    Late
+                                                </option>
+
+                                                <option value="excused"
+                                                    {% if row.attendance.status == "excused" %}selected{% endif %}>
+                                                    Excused
+                                                </option>
+                                            </select>
+                                        </td>
+
+                                        <td>
+                                            <input
+                                                type="text"
+                                                name="remarks_{{ row.student.pk }}"
+                                                class="attendance-remarks"
+                                                value="{{ row.attendance.remarks|default:'' }}"
+                                                placeholder="Optional remarks"
+                                            >
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    <div class="attendance-form-footer">
+                        <p class="muted">
+                            Make sure every student has a selected status.
+                        </p>
+
+                        <button type="submit" class="button button-dark">
+                            Save Attendance
+                        </button>
+                    </div>
+
+                </form>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <span>♙</span>
+                    </div>
+
+                    <h3>No students in this section</h3>
+
+                    <p>
+                        Add student records to this section before
+                        recording attendance.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <span>📚</span>
+            </div>
+
+            <h3>No teaching assignments available</h3>
+
+            <p>
+                You need a teaching assignment before you can
+                record attendance.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<section class="panel attendance-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h2>Recent Attendance Records</h2>
+            <p class="muted">
+                Recently saved attendance records across your accessible assignments.
+            </p>
+        </div>
+    </div>
+
+    {% if attendance_records %}
+
+        <div class="student-table-wrapper">
+            <table class="student-table attendance-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Subject</th>
+                        <th>Section</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in attendance_records %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ record.student.first_name }}
+                                    {{ record.student.last_name }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ record.teaching_assignment.subject.subject_code }}
+                            </td>
+
+                            <td>
+                                {{ record.teaching_assignment.section.section_name }}
+                            </td>
+
+                            <td>
+                                {{ record.attendance_date|date:"M d, Y" }}
+                            </td>
+
+                            <td>
+                                <span class="attendance-status-badge status-{{ record.status }}">
+                                    {{ record.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ record.remarks|default:"—" }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <span>📅</span>
+            </div>
+
+            <h3>No attendance records yet</h3>
+
+            <p>
+                Saved student attendance will appear here.
+            </p>
+        </div>
+
+    {% endif %}
 
 </section>
 

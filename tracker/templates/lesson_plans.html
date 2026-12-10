@@ -1,76 +1,185 @@
 {% extends "base.html" %}
 
-{% block title %}
-TeachTrack | Lesson Plans
-{% endblock %}
-
-{% block page_name %}
-Lesson Plans
-{% endblock %}
+{% block title %}TeachTrack | Lesson Plans{% endblock %}
+{% block page_name %}Lesson Plans{% endblock %}
 
 {% block content %}
-
 <section class="welcome-row">
-
   <div>
     <p class="eyebrow">WORKSPACE</p>
-
     <h1>Lesson Plans</h1>
-
     <p class="muted">
-      Create, organize, and track your lesson plans.
+      {% if can_manage_lesson_plans %}
+        View and manage lesson plans across teaching assignments.
+      {% else %}
+        Create and organize lesson plans for your assigned classes.
+      {% endif %}
     </p>
   </div>
 
-  <button
-    class="button button-dark"
-    type="button"
-    data-modal="lessonModal"
->
-   <span>+</span> Create Lesson Plan
-  </button>
-
-</section>
-
-
-<section class="panel">
-
-  <div class="panel-heading">
-
-    <div>
-      <h2>My Lesson Plans</h2>
-
-      <p class="muted" style="margin-top: 6px;">
-        Manage your teaching plans and learning activities.
-      </p>
-    </div>
-
-  </div>
-
-
-  <div class="empty-state">
-
-    <div class="empty-state-icon">
-      
-    </div>
-
-    <h3>No lesson plans yet</h3>
-
-    <p>
-      You haven't created any lesson plans.
-      Start organizing your teaching activities by creating your first plan.
-    </p>
-
-    <button
-      class="button button-dark"
-      type="button"
-      data-modal="lessonModal"
->
-      <span>+</span> Create Your First Lesson Plan
+  {% if has_teaching_assignments %}
+    <button class="button button-dark" type="button" id="openLessonModal">
+      <span>+</span> Create Lesson Plan
     </button>
-
-  </div>
-
+  {% endif %}
 </section>
 
+{% if messages %}
+  {% for message in messages %}
+    <p class="student-message {% if message.tags == 'error' %}message-error{% endif %}">
+      {{ message }}
+    </p>
+  {% endfor %}
+{% endif %}
+
+{% if not has_teaching_assignments %}
+<section class="panel">
+  <div class="empty-state">
+    <div class="empty-state-icon">▤</div>
+    <h3>No teaching assignments available</h3>
+    <p>
+      Lesson plans must be connected to a teaching assignment.
+      {% if can_manage_lesson_plans %}
+        Create a teaching assignment first on the My Subjects page.
+      {% else %}
+        Please contact your administrator to assign your subjects and sections.
+      {% endif %}
+    </p>
+    {% if can_manage_lesson_plans %}
+      <a class="button button-dark" href="{% url 'subjects' %}">Go to Subjects</a>
+    {% endif %}
+  </div>
+</section>
+{% else %}
+<section class="panel subject-panel">
+  <div class="panel-header">
+    <div>
+      <h2>{% if can_manage_lesson_plans %}All Lesson Plans{% else %}My Lesson Plans{% endif %}</h2>
+      <p class="muted">Saved lesson plans connected to teaching assignments.</p>
+    </div>
+    <span class="subject-count">
+      {{ lesson_plans|length }} plan{{ lesson_plans|length|pluralize }}
+    </span>
+  </div>
+
+  <div class="student-table-wrapper">
+    <table class="student-table subject-table lesson-plan-table">
+      <thead>
+        <tr>
+          <th>Planned Date</th>
+          <th>Lesson Plan</th>
+          <th>Subject & Section</th>
+          {% if can_manage_lesson_plans %}<th>Teacher</th>{% endif %}
+          <th>Status</th>
+          <th>Objectives</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for plan in lesson_plans %}
+        <tr>
+          <td>{{ plan.planned_date|date:"M d, Y" }}</td>
+          <td>
+            <strong>{{ plan.title }}</strong>
+            <small class="subject-subtext">
+              Updated {{ plan.last_updated|date:"M d, Y" }}
+            </small>
+          </td>
+          <td>
+            {{ plan.teaching_assignment.subject.subject_code }} —
+            {{ plan.teaching_assignment.subject.subject_name }}
+            <small class="subject-subtext">
+              {{ plan.teaching_assignment.section.section_name }}
+              · {{ plan.teaching_assignment.academic_year.name }}
+            </small>
+          </td>
+          {% if can_manage_lesson_plans %}
+          <td>
+            {{ plan.teaching_assignment.teacher.first_name }}
+            {{ plan.teaching_assignment.teacher.last_name }}
+          </td>
+          {% endif %}
+          <td>
+            <span class="lesson-status status-{{ plan.status }}">
+              {{ plan.get_status_display }}
+            </span>
+          </td>
+          <td>{{ plan.objectives|truncatechars:85 }}</td>
+          <td class="subject-row-actions">
+            <a class="text-action" href="{% url 'lesson_plan_edit' plan.pk %}">Edit</a>
+            <form method="post"
+                  action="{% url 'lesson_plan_delete' plan.pk %}"
+                  onsubmit="return confirm('Delete this lesson plan? This action cannot be undone.');">
+              {% csrf_token %}
+              <button class="text-action danger-action" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="{% if can_manage_lesson_plans %}7{% else %}6{% endif %}">
+            <div class="empty-state">
+              <div class="empty-state-icon">▤</div>
+              <h3>No lesson plans yet</h3>
+              <p>Create your first lesson plan to start organizing your teaching activities.</p>
+              <button class="button button-dark" type="button" id="openLessonModalEmpty">
+                <span>+</span> Create Your First Lesson Plan
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if has_teaching_assignments %}
+<div class="modal-backdrop {% if open_lesson_modal %}open{% endif %}"
+     id="lessonPlanModalBackdrop"
+     aria-hidden="{% if open_lesson_modal %}false{% else %}true{% endif %}">
+  <section class="modal student-modal lesson-plan-modal"
+           role="dialog"
+           aria-modal="true"
+           aria-labelledby="lessonPlanModalTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">LESSON MANAGEMENT</p>
+        <h2 id="lessonPlanModalTitle">
+          {% if editing_lesson_plan %}Edit Lesson Plan{% else %}Create Lesson Plan{% endif %}
+        </h2>
+      </div>
+      <button type="button" class="icon-button" id="closeLessonPlanModal" aria-label="Close dialog">×</button>
+    </div>
+
+    <form method="post"
+          action="{% if editing_lesson_plan %}{% url 'lesson_plan_edit' editing_lesson_plan.pk %}{% else %}{% url 'lesson_plans' %}{% endif %}">
+      {% csrf_token %}
+      {% if lesson_form.non_field_errors %}
+        <div class="student-form-errors">{{ lesson_form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="student-form-grid lesson-form-grid">
+        {% for field in lesson_form %}
+          <div class="student-form-field {% if field.name == 'objectives' or field.name == 'lesson_content' %}field-full{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}
+              <small class="student-field-error">{{ error }}</small>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="modal-actions">
+        <a class="button button-light" href="{% url 'lesson_plans' %}">Cancel</a>
+        <button type="submit" class="button button-dark">
+          {% if editing_lesson_plan %}Save Changes{% else %}Save Lesson Plan{% endif %}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endif %}
 {% endblock %}

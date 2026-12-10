@@ -1100,8 +1100,6 @@ body {
     }
 }
 
-
-/* Subjects and Teaching Assignments */
 .subject-actions { display: flex; gap: 9px; flex-wrap: wrap; }
 .subject-panel { margin-bottom: 20px; }
 .subject-count { color: var(--muted); font: 10px "DM Mono", monospace; white-space: nowrap; }
@@ -1116,3 +1114,315 @@ body {
 .student-form-field select { width: 100%; border: 1px solid #dedfd8; border-radius: 7px; padding: 11px; font: 12px "DM Sans", sans-serif; background: #fff; }
 .message-error { color: #b84040; }
 @media (max-width: 600px) { .subject-actions { margin-top: 14px; } .field-full { grid-column: auto; } }
+
+.lesson-plan-modal {
+  max-width: 760px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.lesson-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lesson-form-grid .field-full {
+  grid-column: 1 / -1;
+}
+
+.lesson-plan-table td {
+  vertical-align: top;
+}
+
+.lesson-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #f0f0eb;
+  color: #555d57;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lesson-status.status-planned {
+  background: #eef2ff;
+  color: #4657a5;
+}
+
+.lesson-status.status-in_progress {
+  background: #fff4df;
+  color: #94620b;
+}
+
+.lesson-status.status-completed {
+  background: #e8f5ed;
+  color: #287348;
+}
+
+@media (max-width: 640px) {
+  .lesson-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lesson-form-grid .field-full {
+    grid-column: auto;
+  }
+
+  .lesson-plan-modal {
+    max-height: 94vh;
+  }
+}
+
+.assessment-modal {
+  max-width: 760px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.grade-score-input {
+  width: 105px;
+  min-width: 85px;
+}
+
+.grade-remarks-input {
+  min-width: 150px;
+  width: 100%;
+}
+
+.gradebook-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+}
+
+.gradebook-summary {
+  margin-top: 22px;
+}
+
+@media (max-width: 640px) {
+  .gradebook-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .assessment-modal {
+    max-height: 94vh;
+  }
+}
+
+
+/* =========================================
+   ATTENDANCE MANAGEMENT
+========================================= */
+
+.attendance-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.attendance-panel {
+    margin-bottom: 24px;
+}
+
+.attendance-session-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    align-items: end;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.attendance-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.attendance-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #555d57;
+}
+
+.attendance-field input,
+.attendance-field select,
+.attendance-status-select,
+.attendance-remarks {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #dedfd8;
+    border-radius: 8px;
+    background: #fff;
+    color: #303632;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.attendance-field input:focus,
+.attendance-field select:focus,
+.attendance-status-select:focus,
+.attendance-remarks:focus {
+    outline: none;
+    border-color: #397b6a;
+    box-shadow: 0 0 0 3px rgba(57, 123, 106, .1);
+}
+
+.attendance-session-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 18px;
+    margin-top: 24px;
+    background: #f6f7f3;
+    border: 1px solid #e8e9e2;
+    border-radius: 10px;
+}
+
+.attendance-session-info div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.attendance-session-info span {
+    font-family: "DM Mono", monospace;
+    font-size: 10px;
+    letter-spacing: .6px;
+}
+
+.attendance-session-info strong {
+    font-size: 13px;
+}
+
+.attendance-table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin: 28px 0 16px;
+}
+
+.attendance-table-heading h2 {
+    margin: 0 0 5px;
+    font-size: 16px;
+}
+
+.attendance-table-heading p {
+    margin: 0;
+    font-size: 12px;
+}
+
+.attendance-status-select {
+    min-width: 125px;
+}
+
+.attendance-remarks {
+    min-width: 150px;
+}
+
+.attendance-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.attendance-form-footer p {
+    font-size: 12px;
+}
+
+.attendance-status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.attendance-status-badge.status-present {
+    color: #28734e;
+    background: #e4f3e9;
+}
+
+.attendance-status-badge.status-absent {
+    color: #a13e3e;
+    background: #fbe9e7;
+}
+
+.attendance-status-badge.status-late {
+    color: #946719;
+    background: #fff2d8;
+}
+
+.attendance-status-badge.status-excused {
+    color: #536b8a;
+    background: #e9eff8;
+}
+
+.attendance-messages {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.attendance-message {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.attendance-message.success {
+    color: #28734e;
+    background: #e4f3e9;
+}
+
+.attendance-message.error {
+    color: #a13e3e;
+    background: #fbe9e7;
+}
+
+@media (max-width: 900px) {
+    .attendance-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .attendance-session-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .attendance-session-form button {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .attendance-session-form {
+        grid-template-columns: 1fr;
+    }
+
+    .attendance-session-form button {
+        grid-column: auto;
+    }
+
+    .attendance-session-info {
+        grid-template-columns: 1fr;
+    }
+
+    .attendance-table-heading,
+    .attendance-form-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .attendance-form-footer button {
+        width: 100%;
+    }
+
+    .attendance-table {
+        min-width: 750px;
+    }
+}

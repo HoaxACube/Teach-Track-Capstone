@@ -277,4 +277,71 @@ document.addEventListener("DOMContentLoaded", () => {
   connectModal("#subjectModalBackdrop", ["#openSubjectModal", "#openSubjectModalEmpty"], ["#closeSubjectModal"]);
   connectModal("#assignmentModalBackdrop", ["#openAssignmentModal", "#openAssignmentModalEmpty"], ["#closeAssignmentModal", "#cancelAssignmentModal"]);
 
+
+  const lessonPlanBackdrop = $("#lessonPlanModalBackdrop");
+
+  function openLessonPlanModal() {
+    if (!lessonPlanBackdrop) return;
+    lessonPlanBackdrop.classList.add("open");
+    lessonPlanBackdrop.setAttribute("aria-hidden", "false");
+    $("#id_title")?.focus();
+  }
+
+  function closeLessonPlanModal() {
+    if (!lessonPlanBackdrop) return;
+    lessonPlanBackdrop.classList.remove("open");
+    lessonPlanBackdrop.setAttribute("aria-hidden", "true");
+  }
+
+  $("#openLessonModal")?.addEventListener("click", openLessonPlanModal);
+  $("#openLessonModalEmpty")?.addEventListener("click", openLessonPlanModal);
+  $("#closeLessonPlanModal")?.addEventListener("click", closeLessonPlanModal);
+
+  lessonPlanBackdrop?.addEventListener("click", event => {
+    if (event.target === lessonPlanBackdrop) {
+      closeLessonPlanModal();
+    }
+  });
+
+  document.addEventListener("keydown", event => {
+    if (
+      event.key === "Escape" &&
+      lessonPlanBackdrop?.classList.contains("open")
+    ) {
+      closeLessonPlanModal();
+    }
+  });
+
+
+
+  const assessmentBackdrop = $("#assessmentModalBackdrop");
+
+  function openAssessmentModal() {
+    if (!assessmentBackdrop) return;
+    assessmentBackdrop.classList.add("open");
+    assessmentBackdrop.setAttribute("aria-hidden", "false");
+    $("#id_title")?.focus();
+  }
+
+  function closeAssessmentModal() {
+    if (!assessmentBackdrop) return;
+    assessmentBackdrop.classList.remove("open");
+    assessmentBackdrop.setAttribute("aria-hidden", "true");
+  }
+
+  $("#openAssessmentModal")?.addEventListener("click", openAssessmentModal);
+  $("#openAssessmentModalEmpty")?.addEventListener("click", openAssessmentModal);
+  $("#closeAssessmentModal")?.addEventListener("click", closeAssessmentModal);
+
+  assessmentBackdrop?.addEventListener("click", event => {
+    if (event.target === assessmentBackdrop) closeAssessmentModal();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && assessmentBackdrop?.classList.contains("open")) {
+      closeAssessmentModal();
+    }
+  });
+
+
 });
