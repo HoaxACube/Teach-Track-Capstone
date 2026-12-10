@@ -1012,3 +1012,107 @@ body {
 [hidden] {
     display: none !important;
 }
+
+
+/* Student Records form */
+
+.student-modal {
+    width: min(650px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.student-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.student-form-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.student-form-field input,
+.student-form-field select,
+.student-form-field textarea {
+    width: 100%;
+    border: 1px solid #dedfd8;
+    border-radius: 7px;
+    padding: 11px;
+    font: 12px "DM Sans", sans-serif;
+    background: #fff;
+    outline: none;
+}
+
+.student-form-field input:focus,
+.student-form-field select:focus,
+.student-form-field textarea:focus {
+    border-color: #57958a;
+    box-shadow: 0 0 0 3px #57958a20;
+}
+
+.student-field-error,
+.student-form-errors {
+    display: block;
+    color: #b84040;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.student-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.student-status.registered {
+    background: #e5f3ed;
+    color: #36765c;
+}
+
+.student-status.pending {
+    background: #f5efe0;
+    color: #927333;
+}
+
+.student-message {
+    color: #36765c;
+    font-size: 12px;
+    margin: 10px 0;
+}
+
+.student-filter {
+    border: 1px solid #dedfd8;
+    border-radius: 7px;
+    padding: 10px;
+    background: #fff;
+    font: 11px "DM Sans", sans-serif;
+}
+
+@media (max-width: 600px) {
+    .student-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Subjects and Teaching Assignments */
+.subject-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+.subject-panel { margin-bottom: 20px; }
+.subject-count { color: var(--muted); font: 10px "DM Mono", monospace; white-space: nowrap; }
+.subject-table { min-width: 650px; }
+.subject-row-actions { display: flex; align-items: center; gap: 12px; }
+.subject-row-actions form { display: inline; }
+.text-action { border: 0; background: none; padding: 4px 0; color: var(--teal); font: 600 11px "DM Sans", sans-serif; text-decoration: none; cursor: pointer; }
+.danger-action { color: #b84040; }
+.subject-subtext { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+.compact-empty { min-height: 170px; }
+.field-full { grid-column: 1 / -1; }
+.student-form-field select { width: 100%; border: 1px solid #dedfd8; border-radius: 7px; padding: 11px; font: 12px "DM Sans", sans-serif; background: #fff; }
+.message-error { color: #b84040; }
+@media (max-width: 600px) { .subject-actions { margin-top: 14px; } .field-full { grid-column: auto; } }

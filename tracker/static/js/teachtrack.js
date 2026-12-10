@@ -222,4 +222,59 @@ document.addEventListener("DOMContentLoaded", () => {
 
   });
 
+
+  const studentBackdrop = $("#studentModalBackdrop");
+
+  function openStudentModal() {
+    if (!studentBackdrop) return;
+
+    studentBackdrop.classList.add("open");
+    studentBackdrop.setAttribute("aria-hidden", "false");
+
+    $("#id_student_id")?.focus();
+  }
+
+  function closeStudentModal() {
+    if (!studentBackdrop) return;
+
+    studentBackdrop.classList.remove("open");
+    studentBackdrop.setAttribute("aria-hidden", "true");
+  }
+
+  $("#openStudentModal")?.addEventListener("click", openStudentModal);
+  $("#openStudentModalEmpty")?.addEventListener("click", openStudentModal);
+
+  $("#closeStudentModal")?.addEventListener("click", closeStudentModal);
+  $("#cancelStudentModal")?.addEventListener("click", closeStudentModal);
+
+  studentBackdrop?.addEventListener("click", event => {
+    if (event.target === studentBackdrop) {
+      closeStudentModal();
+    }
+  });
+
+  document.addEventListener("keydown", event => {
+    if (
+      event.key === "Escape" &&
+      studentBackdrop?.classList.contains("open")
+    ) {
+      closeStudentModal();
+    }
+  });
+
+  // Subjects page modals
+  function connectModal(backdropId, openIds, closeIds) {
+    const backdrop = $(backdropId);
+    if (!backdrop) return;
+    const open = () => { backdrop.classList.add("open"); backdrop.setAttribute("aria-hidden", "false"); };
+    const close = () => { backdrop.classList.remove("open"); backdrop.setAttribute("aria-hidden", "true"); };
+    openIds.forEach(id => $(id)?.addEventListener("click", open));
+    closeIds.forEach(id => $(id)?.addEventListener("click", close));
+    backdrop.addEventListener("click", event => { if (event.target === backdrop) close(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape" && backdrop.classList.contains("open")) close(); });
+  }
+
+  connectModal("#subjectModalBackdrop", ["#openSubjectModal", "#openSubjectModalEmpty"], ["#closeSubjectModal"]);
+  connectModal("#assignmentModalBackdrop", ["#openAssignmentModal", "#openAssignmentModalEmpty"], ["#closeAssignmentModal", "#cancelAssignmentModal"]);
+
 });

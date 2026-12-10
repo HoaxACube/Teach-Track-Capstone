@@ -1,17 +1,22 @@
-from urllib import request
-
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import Q
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404
+from django.db.models.deletion import ProtectedError
+
+from .forms import StudentForm, SubjectForm, TeachingAssignmentForm
 
 from .models import (
     TeacherProfile,
     Student,
     Subject,
     Section,
+    AcademicYear,
     TeachingAssignment,
     LessonPlan,
     Assessment,
@@ -80,10 +85,6 @@ def dashboard(request):
             assessment=quiz
         ).values("student").distinct().count()
 
-        if graded_student_count < student_count:
-            ungraded_quizzes_count += 1
-    for quiz in quizzes:
-        ...
         if graded_student_count < student_count:
             ungraded_quizzes_count += 1
 
@@ -203,10 +204,6 @@ def dashboard(request):
         })
         
     context = {
-        "recent_activity": recent_activity,
-        "reminders": reminders,
-    }
-    context = {
         "total_students": total_students,
         "total_teachers": total_teachers,
         "total_subjects": total_subjects,
@@ -214,13 +211,135 @@ def dashboard(request):
         "incomplete_attendance_count": incomplete_attendance_count,
         "ungraded_quizzes_count": ungraded_quizzes_count,
         "lesson_plans_due_count": lesson_plans_due_count,
+        "recent_activity": recent_activity,
+        "reminders": reminders,
     }
 
     return render(request, "dashboard.html", context)
 
+def _is_admin_user(user):
+    return (
+        user.is_superuser
+        or user.is_staff
+        or user.groups.filter(name="Administrator").exists()
+    )
+
+
+def _subjects_page_context(request, subject_form=None, assignment_form=None, editing_subject=None):
+    is_admin = _is_admin_user(request.user)
+
+    if is_admin:
+        subject_list = Subject.objects.all()
+        assignments = TeachingAssignment.objects.all()
+    elif hasattr(request.user, "teacher_profile"):
+        assignments = TeachingAssignment.objects.filter(
+            teacher__user=request.user
+        )
+        subject_list = Subject.objects.filter(
+            teaching_assignments__teacher__user=request.user
+        ).distinct()
+    else:
+        raise PermissionDenied
+
+    assignments = assignments.select_related(
+        "teacher__user", "subject", "section", "academic_year"
+    ).order_by("-academic_year__start_date", "subject__subject_code", "section__section_name")
+    subject_list = subject_list.prefetch_related("teaching_assignments").order_by("subject_code")
+
+    return {
+        "subjects": subject_list,
+        "assignments": assignments,
+        "can_manage": is_admin,
+        "subject_form": subject_form or SubjectForm(),
+        "assignment_form": assignment_form or TeachingAssignmentForm(),
+        "editing_subject": editing_subject,
+        "active_academic_years": AcademicYear.objects.filter(is_active=True).count(),
+    }
+
+
 @login_required
 def subjects(request):
-    return render(request, "subjects.html")
+    is_admin = _is_admin_user(request.user)
+
+    if request.method == "POST":
+        if not is_admin:
+            raise PermissionDenied
+
+        action = request.POST.get("action", "create_subject")
+        if action == "create_assignment":
+            assignment_form = TeachingAssignmentForm(request.POST)
+            subject_form = SubjectForm()
+            if assignment_form.is_valid():
+                assignment_form.save()
+                messages.success(request, "Teaching assignment created successfully.")
+                return redirect("subjects")
+            context = _subjects_page_context(request, subject_form, assignment_form)
+            context["open_assignment_modal"] = True
+            return render(request, "subjects.html", context)
+
+        subject_form = SubjectForm(request.POST)
+        assignment_form = TeachingAssignmentForm()
+        if subject_form.is_valid():
+            subject_form.save()
+            messages.success(request, "Subject created successfully.")
+            return redirect("subjects")
+        context = _subjects_page_context(request, subject_form, assignment_form)
+        context["open_subject_modal"] = True
+        return render(request, "subjects.html", context)
+
+    return render(request, "subjects.html", _subjects_page_context(request))
+
+
+@login_required
+def subject_edit(request, pk):
+    if not _is_admin_user(request.user):
+        raise PermissionDenied
+
+    subject = get_object_or_404(Subject, pk=pk)
+    if request.method == "POST":
+        form = SubjectForm(request.POST, instance=subject)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Subject updated successfully.")
+            return redirect("subjects")
+    else:
+        form = SubjectForm(instance=subject)
+
+    context = _subjects_page_context(request, subject_form=form, editing_subject=subject)
+    context["open_subject_modal"] = True
+    return render(request, "subjects.html", context)
+
+
+@login_required
+def subject_delete(request, pk):
+    if request.method != "POST":
+        raise PermissionDenied
+    if not _is_admin_user(request.user):
+        raise PermissionDenied
+
+    subject = get_object_or_404(Subject, pk=pk)
+    try:
+        subject.delete()
+        messages.success(request, "Subject deleted successfully.")
+    except ProtectedError:
+        messages.error(request, "This subject cannot be deleted because it is used by existing teaching assignments.")
+    return redirect("subjects")
+
+
+@login_required
+def teaching_assignment_delete(request, pk):
+    if request.method != "POST":
+        raise PermissionDenied
+    if not _is_admin_user(request.user):
+        raise PermissionDenied
+
+    assignment = get_object_or_404(TeachingAssignment, pk=pk)
+    try:
+        assignment.delete()
+        messages.success(request, "Teaching assignment deleted successfully.")
+    except ProtectedError:
+        messages.error(request, "This assignment cannot be deleted because it already has lesson plans, assessments, grades, or attendance records.")
+    return redirect("subjects")
 
 
 @login_required
@@ -228,9 +347,103 @@ def lesson_plans(request):
     return render(request, "lesson_plans.html")
 
 
+
+
 @login_required
 def students(request):
-    return render(request, "students.html")
+    is_admin = (
+    request.user.is_superuser
+    or request.user.is_staff
+    or request.user.groups.filter(name="Administrator").exists()
+)
+
+    if is_admin:
+        student_records = Student.objects.all()
+        sections = Section.objects.all()
+
+    elif hasattr(request.user, "teacher_profile"):
+        assigned_sections = Section.objects.filter(
+            teaching_assignments__teacher__user=request.user,
+            teaching_assignments__academic_year__is_active=True,
+        ).distinct()
+
+        student_records = Student.objects.filter(
+            section__in=assigned_sections
+        )
+
+        sections = assigned_sections
+
+    else:
+        raise PermissionDenied
+
+    all_student_records = student_records
+
+    search_query = request.GET.get("q", "").strip()
+
+    if search_query:
+        student_records = student_records.filter(
+            Q(student_id__icontains=search_query)
+            | Q(first_name__icontains=search_query)
+            | Q(middle_name__icontains=search_query)
+            | Q(last_name__icontains=search_query)
+        )
+
+    selected_section = request.GET.get("section", "")
+
+    if selected_section:
+        student_records = student_records.filter(
+            section_id=selected_section
+        )
+
+    student_records = student_records.select_related(
+        "section",
+        "user",
+    ).order_by("last_name", "first_name")
+
+    form = StudentForm()
+
+    if request.method == "POST":
+
+        if not is_admin:
+            raise PermissionDenied
+
+        form = StudentForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                "Student record added successfully."
+            )
+
+            return redirect("students")
+
+    total_students = all_student_records.count()
+
+    registered_students = all_student_records.filter(
+        user__isnull=False
+    ).count()
+
+    pending_students = total_students - registered_students
+
+    total_sections = sections.count()
+
+    context = {
+        "students": student_records,
+        "sections": sections,
+        "form": form,
+        "can_add": is_admin,
+        "search_query": search_query,
+        "selected_section": selected_section,
+        "total_students": total_students,
+        "registered_students": registered_students,
+        "pending_students": pending_students,
+        "total_sections": total_sections,
+    }
+
+    return render(request, "students.html", context)
+
 
 
 @login_required

@@ -30,6 +30,9 @@ urlpatterns = [
     path("", views.dashboard, name="dashboard"),
 
     path("subjects/", views.subjects, name="subjects"),
+    path("subjects/<int:pk>/edit/", views.subject_edit, name="subject_edit"),
+    path("subjects/<int:pk>/delete/", views.subject_delete, name="subject_delete"),
+    path("teaching-assignments/<int:pk>/delete/", views.teaching_assignment_delete, name="teaching_assignment_delete"),
     path("lesson-plans/", views.lesson_plans, name="lesson_plans"),
     path("students/", views.students, name="students"),
     path("grades/", views.grades, name="grades"),

@@ -13,10 +13,6 @@ from .models import (
     Attendance,
 )
 
-#johnson
-#accountno.1
-
-# TEACHER
 @admin.register(TeacherProfile)
 class TeacherProfileAdmin(admin.ModelAdmin):
     list_display = (
@@ -31,8 +27,6 @@ class TeacherProfileAdmin(admin.ModelAdmin):
         "last_name",
     )
 
-
-# STUDENT
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
     list_display = (
@@ -50,7 +44,6 @@ class StudentAdmin(admin.ModelAdmin):
     list_filter = ("section", "gender")
 
 
-# SUBJECT
 @admin.register(Subject)
 class SubjectAdmin(admin.ModelAdmin):
     list_display = (
@@ -63,7 +56,6 @@ class SubjectAdmin(admin.ModelAdmin):
     )
 
 
-# SECTION
 @admin.register(Section)
 class SectionAdmin(admin.ModelAdmin):
     list_display = (
@@ -75,8 +67,6 @@ class SectionAdmin(admin.ModelAdmin):
         "grade_level",
     )
 
-
-# ACADEMIC YEAR
 @admin.register(AcademicYear)
 class AcademicYearAdmin(admin.ModelAdmin):
     list_display = (
@@ -88,8 +78,6 @@ class AcademicYearAdmin(admin.ModelAdmin):
     list_filter = ("is_active",)
     search_fields = ("name",)
 
-
-# TEACHING ASSIGNMENT
 @admin.register(TeachingAssignment)
 class TeachingAssignmentAdmin(admin.ModelAdmin):
     list_display = (
@@ -110,8 +98,6 @@ class TeachingAssignmentAdmin(admin.ModelAdmin):
         "section__section_name",
     )
 
-
-# LESSON PLAN
 @admin.register(LessonPlan)
 class LessonPlanAdmin(admin.ModelAdmin):
     list_display = (
@@ -133,7 +119,6 @@ class LessonPlanAdmin(admin.ModelAdmin):
     )
 
 
-# ASSESSMENT
 @admin.register(Assessment)
 class AssessmentAdmin(admin.ModelAdmin):
     list_display = (
@@ -156,7 +141,6 @@ class AssessmentAdmin(admin.ModelAdmin):
     )
 
 
-# GRADE
 @admin.register(Grade)
 class GradeAdmin(admin.ModelAdmin):
     list_display = (
@@ -176,8 +160,6 @@ class GradeAdmin(admin.ModelAdmin):
         "assessment__title",
     )
 
-
-# ATTENDANCE
 @admin.register(Attendance)
 class AttendanceAdmin(admin.ModelAdmin):
     list_display = (

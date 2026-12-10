@@ -1,158 +1,252 @@
 
 {% extends "base.html" %}
 
-{% block title %}
-TeachTrack | Student Records
-{% endblock %}
-
-{% block page_name %}
-Student Records
-{% endblock %}
+{% block title %}TeachTrack | Student Records{% endblock %}
+{% block page_name %}Student Records{% endblock %}
 
 {% block content %}
 
 <section class="welcome-row">
+    <div>
+        <p class="eyebrow">WORKSPACE</p>
+        <h1>Student Records</h1>
+        <p class="muted">Manage student information and academic records.</p>
+    </div>
 
-  <div>
-    <p class="eyebrow">WORKSPACE</p>
-    <h1>Student Records</h1>
-    <p class="muted">
-      Manage student information and academic records.
-    </p>
-  </div>
-
-  <button
-    class="button button-dark"
-    type="button"
-    data-modal="studentModal"
->
-    <span>+</span> Add Student
-  </button>
-
+    {% if can_add %}
+    <button class="button button-dark" type="button" id="openStudentModal">
+        <span>+</span> Add Student
+    </button>
+    {% endif %}
 </section>
-
 
 <section class="stats-grid student-stats">
 
-  <div class="stat-card">
-    <div class="stat-top">
-      <span>Total Students</span>
-      <span class="stat-icon">♧</span>
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Total Students</span>
+        </div>
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-foot">Student records</div>
     </div>
-    <div class="stat-value">—</div>
-    <div class="stat-foot">Student records</div>
-  </div>
 
-  <div class="stat-card">
-    <div class="stat-top">
-      <span>Active Students</span>
-      <span class="stat-icon">✓</span>
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Registered Accounts</span>
+        </div>
+        <div class="stat-value">{{ registered_students }}</div>
+        <div class="stat-foot">Students with accounts</div>
     </div>
-    <div class="stat-value">—</div>
-    <div class="stat-foot">Currently enrolled</div>
-  </div>
 
-  <div class="stat-card">
-    <div class="stat-top">
-      <span>Sections</span>
-      <span class="stat-icon">▦</span>
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Sections</span>
+        </div>
+        <div class="stat-value">{{ total_sections }}</div>
+        <div class="stat-foot">Available sections</div>
     </div>
-    <div class="stat-value">—</div>
-    <div class="stat-foot">Assigned sections</div>
-  </div>
 
-  <div class="stat-card">
-    <div class="stat-top">
-      <span>Archived</span>
-      <span class="stat-icon">⌑</span>
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Awaiting Registration</span>
+        </div>
+        <div class="stat-value">{{ pending_students }}</div>
+        <div class="stat-foot">No linked account yet</div>
     </div>
-    <div class="stat-value">—</div>
-    <div class="stat-foot">Archived records</div>
-  </div>
 
 </section>
-
 
 <section class="panel student-records-panel">
 
-  <div class="panel-heading student-records-heading">
-
-    <div>
-      <h2>All Students</h2>
-      <p class="muted" style="margin-top:6px;">
-        View and organize your student records.
-      </p>
+    <div class="panel-heading student-records-heading">
+        <div>
+            <h2>All Students</h2>
+            <p class="muted" style="margin-top:6px;">
+                View and organize your student records.
+            </p>
+        </div>
     </div>
 
-  </div>
+    <form method="GET" class="student-toolbar">
 
+        <div class="student-search">
+            <span>⌕</span>
+            <input
+                type="search"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search students or student number..."
+                aria-label="Search students"
+            >
+        </div>
 
-  <div class="student-toolbar">
+        <select name="section" class="student-filter">
+            <option value="">All Sections</option>
+            {% for section in sections %}
+                <option
+                    value="{{ section.id }}"
+                    {% if selected_section == section.id|stringformat:"s" %}selected{% endif %}
+                >
+                    {{ section.section_name }}
+                </option>
+            {% endfor %}
+        </select>
 
-    <div class="student-search">
-      <span>⌕</span>
-      <input
-        type="search"
-        placeholder="Search students or student number..."
-        aria-label="Search students"
-        disabled
-      >
+        <button class="button button-light" type="submit">
+            Filter
+        </button>
+
+    </form>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="student-message">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <div class="student-table-wrapper">
+        <table class="student-table">
+
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Student Number</th>
+                    <th>Section</th>
+                    <th>Account Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for student in students %}
+                <tr>
+                    <td>
+                        <strong>
+                            {{ student.first_name }}
+                            {{ student.middle_name }}
+                            {{ student.last_name }}
+                        </strong>
+                    </td>
+
+                    <td>{{ student.student_id }}</td>
+
+                    <td>{{ student.section.section_name }}</td>
+
+                    <td>
+                        {% if student.user %}
+                            <span class="student-status registered">
+                                Registered
+                            </span>
+                        {% else %}
+                            <span class="student-status pending">
+                                Not Registered
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">♧</div>
+                            <h3>No students found</h3>
+                            <p>
+                                {% if search_query or selected_section %}
+                                    Try changing your search or section filter.
+                                {% else %}
+                                    Student records will appear here once they are added.
+                                {% endif %}
+                            </p>
+
+                            {% if can_add and not search_query and not selected_section %}
+                            <button
+                                class="button button-dark"
+                                type="button"
+                                id="openStudentModalEmpty"
+                            >
+                                <span>+</span> Add Your First Student
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
     </div>
 
-    <button class="button button-light" type="button" disabled>
-      Filter
-    </button>
+</section>
 
-  </div>
+{% if can_add %}
+<div
+    class="modal-backdrop {% if form.errors %}open{% endif %}"
+    id="studentModalBackdrop"
+    aria-hidden="{% if form.errors %}false{% else %}true{% endif %}"
+>
+    <section class="modal student-modal" role="dialog" aria-modal="true">
 
+        <div class="modal-head">
+            <div>
+                <p class="eyebrow">STUDENT MANAGEMENT</p>
+                <h2>Add Student Record</h2>
+            </div>
 
-  <div class="student-table-wrapper">
-
-    <table class="student-table">
-
-      <thead>
-        <tr>
-          <th>Student</th>
-          <th>Student Number</th>
-          <th>Section</th>
-          <th>Status</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr>
-          <td colspan="5">
-
-            <div class="empty-state">
-
-              <div class="empty-state-icon">♧</div>
-
-              <h3>No students yet</h3>
-
-              <p>
-                Student records will appear here once you add students.
-                Start building your student directory when you're ready.
-              </p>
-
-              <button
-                class="button button-dark"
+            <button
                 type="button"
-                data-modal="studentModal"
-              >
-                <span>+</span> Add Your First Student
-              </button>
+                class="icon-button"
+                id="closeStudentModal"
+                aria-label="Close dialog"
+            >
+                ×
+            </button>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="student-form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="student-form-grid">
+
+                {% for field in form %}
+                <div class="student-form-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <small class="student-field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                {% endfor %}
 
             </div>
 
-          </td>
-        </tr>
-      </tbody>
+            <div class="modal-actions">
+                <button
+                    type="button"
+                    class="button button-light"
+                    id="cancelStudentModal"
+                >
+                    Cancel
+                </button>
 
-    </table>
+                <button type="submit" class="button button-dark">
+                    Save Student
+                </button>
+            </div>
+        </form>
 
-  </div>
-
-</section>
+    </section>
+</div>
+{% endif %}
 
 {% endblock %}
