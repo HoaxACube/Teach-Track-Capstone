@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}
@@ -13,7 +14,6 @@ Dashboard
 <section class="welcome-row">
 
   <div>
-
     <p class="eyebrow" id="todayDate"></p>
 
     {% if request.user.is_authenticated %}
@@ -31,14 +31,8 @@ Dashboard
     <p class="muted">
       Here's what's happening with your classes today.
     </p>
-
   </div>
 
-
-  <button class="button button-dark" data-modal="quickAdd">
-    <span>＋</span>
-    Quick create
-  </button>
 
 </section>
 
@@ -46,7 +40,6 @@ Dashboard
 <section class="stats-grid" aria-label="Academic overview">
 
   <article class="stat-card stat-dark">
-
     <div class="stat-top">
       <span>Sections need attendance</span>
       <span class="stat-icon">◷</span>
@@ -58,12 +51,10 @@ Dashboard
       <span class="stat-dot pale"></span>
       Needs attendance today
     </div>
-
   </article>
 
 
   <article class="stat-card">
-
     <div class="stat-top">
       <span>Quizzes ungraded</span>
       <span class="stat-icon">▤</span>
@@ -75,12 +66,10 @@ Dashboard
       <span class="stat-dot amber"></span>
       No records yet
     </div>
-
   </article>
 
 
   <article class="stat-card">
-
     <div class="stat-top">
       <span>Lesson plans due</span>
       <span class="stat-icon">▧</span>
@@ -92,12 +81,10 @@ Dashboard
       <span class="stat-dot green"></span>
       No lesson plans yet
     </div>
-
   </article>
 
 
   <article class="stat-card">
-
     <div class="stat-top">
       <span>Active students</span>
       <span class="stat-icon">♙</span>
@@ -109,7 +96,6 @@ Dashboard
       <span class="stat-dot teal"></span>
       No students yet
     </div>
-
   </article>
 
 </section>
@@ -120,7 +106,6 @@ Dashboard
   <article class="panel schedule-panel">
 
     <div class="panel-heading">
-
       <div>
         <p class="eyebrow">YOUR SCHEDULE</p>
         <h2>Today's classes</h2>
@@ -129,15 +114,14 @@ Dashboard
       <button
         type="button"
         class="text-button"
-       data-toast="Calendar view is not available yet."
->
-   View calendar ↗
-</button>
-
+        data-toast="Calendar view is not available yet."
+      >
+        View calendar ↗
+      </button>
     </div>
 
 
-        {% for activity in recent_activity %}
+    {% for activity in recent_activity %}
 
       <div class="activity-row">
 
@@ -161,13 +145,10 @@ Dashboard
     {% empty %}
 
       <div class="empty-state">
-
         <h3>No recent activity</h3>
-
         <p>
           Your activity will appear here as you use Teach Track.
         </p>
-
       </div>
 
     {% endfor %}
@@ -178,70 +159,102 @@ Dashboard
   <article class="panel actions-panel">
 
     <div class="panel-heading">
-
       <div>
         <p class="eyebrow">SHORTCUTS</p>
         <h2>Quick actions</h2>
       </div>
-
     </div>
 
 
     <div class="action-grid">
 
-      <button class="action-tile" data-modal="lessonModal">
+      {% if account_role == "Administrator" %}
 
-        <span class="action-symbol">＋</span>
+        <a class="action-tile" href="{% url 'students' %}">
+          <span class="action-symbol">＋</span>
+          <span>
+            <strong>Add student</strong>
+            <small>Register a student record</small>
+          </span>
+          <b>↗</b>
+        </a>
 
-        <span>
-          <strong>Create lesson plan</strong>
-          <small>Prepare your next class</small>
-        </span>
+        <a class="action-tile" href="{% url 'subjects' %}">
+          <span class="action-symbol">＋</span>
+          <span>
+            <strong>Add subject</strong>
+            <small>Create a new subject</small>
+          </span>
+          <b>↗</b>
+        </a>
 
-        <b>↗</b>
+        <a class="action-tile" href="{% url 'subjects' %}">
+          <span class="action-symbol">▤</span>
+          <span>
+            <strong>Assign teacher</strong>
+            <small>Manage teaching assignments</small>
+          </span>
+          <b>↗</b>
+        </a>
 
-      </button>
+      {% elif account_role == "Teacher" %}
 
+        <button
+          type="button"
+          class="action-tile"
+          id="openLessonModal"
+        >
+          <span class="action-symbol">＋</span>
+          <span>
+            <strong>Create lesson plan</strong>
+            <small>Prepare your next class</small>
+          </span>
+          <b>↗</b>
+        </button>
 
-      <button class="action-tile" data-modal="assessmentModal">
+        <button
+          type="button"
+          class="action-tile"
+          id="openAssessmentModal"
+        >
+          <span class="action-symbol">＋</span>
+          <span>
+            <strong>Create assessment</strong>
+            <small>Build a quiz or activity</small>
+          </span>
+          <b>↗</b>
+        </button>
 
-        <span class="action-symbol">＋</span>
+        <a class="action-tile" href="{% url 'grades' %}">
+          <span class="action-symbol">▤</span>
+          <span>
+            <strong>Record scores</strong>
+            <small>View student grades</small>
+          </span>
+          <b>↗</b>
+        </a>
 
-        <span>
-          <strong>Create assessment</strong>
-          <small>Build a quiz or activity</small>
-        </span>
+        <a class="action-tile" href="{% url 'attendance' %}">
+          <span class="action-symbol">✓</span>
+          <span>
+            <strong>Take attendance</strong>
+            <small>View attendance records</small>
+          </span>
+          <b>↗</b>
+        </a>
 
-        <b>↗</b>
+      {% elif account_role == "Student" %}
 
-      </button>
+        <a class="action-tile" href="{% url 'settings' %}">
+          <span class="action-symbol">⚙</span>
+          <span>
+            <strong>Account settings</strong>
+            <small>Manage your account details</small>
+          </span>
+          <b>↗</b>
+        </a>
 
-
-     <a class="action-tile" href="{% url 'grades' %}">
-      <span class="action-symbol">▤</span>
-
-      <span>
-        <strong>Record scores</strong>
-        <small>View student grades</small>
-      </span>
-
-  <b>↗</b>
-</a>
-
-      </button>
-
-
-      <a class="action-tile" href="{% url 'attendance' %}">
-       <span class="action-symbol">✓</span>
-
-       <span>
-        <strong>Take attendance</strong>
-         <small>View attendance records</small>
-       </span>
-
-  <b>↗</b>
-</a>
-      </button>
+      {% endif %}
 
     </div>
 
@@ -275,44 +288,42 @@ Dashboard
 
   <div class="subject-grid">
 
-  {% for subject in my_subjects %}
+    {% for subject in my_subjects %}
 
-    <article class="panel">
+      <article class="panel">
 
-      <h3>{{ subject.subject_name }}</h3>
+        <h3>{{ subject.subject_name }}</h3>
 
-      <p class="muted">
-        Subject Code: {{ subject.subject_code }}
-      </p>
+        <p class="muted">
+          Subject Code: {{ subject.subject_code }}
+        </p>
 
-      <p>
-        {{ subject.description|default:"No description available." }}
-      </p>
+        <p>
+          {{ subject.description|default:"No description available." }}
+        </p>
 
-    </article>
+      </article>
 
-  {% empty %}
+    {% empty %}
 
-    <div class="empty-state">
+      <div class="empty-state">
+        <h3>No subjects yet</h3>
 
-      <h3>No subjects yet</h3>
+        <p>
+          You don't have any assigned subjects yet.
+        </p>
 
-      <p>
-        You don't have any assigned subjects yet.
-      </p>
+        <a
+          href="{% url 'subjects' %}"
+          class="button button-dark"
+        >
+          Go to My Subjects
+        </a>
+      </div>
 
-      <a
-        href="{% url 'subjects' %}"
-        class="button button-dark"
-      >
-        Go to My Subjects
-      </a>
+    {% endfor %}
 
-    </div>
-
-  {% endfor %}
-
-</div>
+  </div>
 
 </section>
 
@@ -322,23 +333,17 @@ Dashboard
   <article class="panel activity-panel">
 
     <div class="panel-heading">
-
       <div>
         <p class="eyebrow">LATEST UPDATES</p>
         <h2>Recent activity</h2>
       </div>
-
     </div>
 
-
     <div class="empty-state">
-
       <h3>No recent activity</h3>
-
       <p>
         Your activity will appear here as you use Teach Track.
       </p>
-
     </div>
 
   </article>
@@ -347,18 +352,16 @@ Dashboard
   <article class="panel reminders-panel">
 
     <div class="panel-heading">
-
       <div>
         <p class="eyebrow">STAY ON TRACK</p>
         <h2>Reminders</h2>
       </div>
 
-            <span class="reminder-count">{{ reminders|length }}</span>
-
+      <span class="reminder-count">{{ reminders|length }}</span>
     </div>
 
 
-        {% for reminder in reminders %}
+    {% for reminder in reminders %}
 
       <div class="reminder">
 
@@ -376,13 +379,10 @@ Dashboard
     {% empty %}
 
       <div class="empty-state">
-
         <h3>No reminders</h3>
-
         <p>
           You're all caught up.
         </p>
-
       </div>
 
     {% endfor %}

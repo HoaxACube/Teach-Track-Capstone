@@ -1,7 +1,8 @@
 
 from django import forms
 from .models import Student, Subject, TeachingAssignment, TeacherProfile, Section, AcademicYear, LessonPlan, Assessment
-
+from django.contrib.auth.models import User
+from django.contrib.auth import authenticate
 
 class StudentForm(forms.ModelForm):
     class Meta:
@@ -197,3 +198,90 @@ class AttendanceSessionForm(forms.Form):
                 f"{assignment.academic_year.name}"
             )
         )
+
+class AccountSettingsForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = [
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+        ]
+
+        widgets = {
+            "username": forms.TextInput(attrs={
+                "placeholder": "Username",
+            }),
+            "first_name": forms.TextInput(attrs={
+                "placeholder": "First name",
+            }),
+            "last_name": forms.TextInput(attrs={
+                "placeholder": "Last name",
+            }),
+            "email": forms.EmailInput(attrs={
+                "placeholder": "Email address",
+            }),
+        }
+
+        labels = {
+            "username": "Username",
+            "first_name": "First Name",
+            "last_name": "Last Name",
+            "email": "Email Address",
+        }
+
+class PasswordSettingsForm(forms.Form):
+    current_password = forms.CharField(
+        label="Current Password",
+        widget=forms.PasswordInput(attrs={
+            "placeholder": "Enter current password",
+        }),
+    )
+
+    new_password = forms.CharField(
+        label="New Password",
+        min_length=6,
+        widget=forms.PasswordInput(attrs={
+            "placeholder": "Enter new password",
+        }),
+    )
+
+    confirm_password = forms.CharField(
+        label="Confirm New Password",
+        widget=forms.PasswordInput(attrs={
+            "placeholder": "Confirm new password",
+        }),
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_current_password(self):
+        current_password = self.cleaned_data["current_password"]
+
+        if not self.user.check_password(current_password):
+            raise forms.ValidationError("Your current password is incorrect.")
+
+        return current_password
+
+    def clean(self):
+        cleaned_data = super().clean()
+        new_password = cleaned_data.get("new_password")
+        confirm_password = cleaned_data.get("confirm_password")
+
+        if new_password and confirm_password:
+            if new_password != confirm_password:
+                self.add_error(
+                    "confirm_password",
+                    "The new passwords do not match."
+                )
+
+            elif self.user.check_password(new_password):
+                self.add_error(
+                    "new_password",
+                    "Your new password must be different from your current password."
+                )
+
+        return cleaned_data

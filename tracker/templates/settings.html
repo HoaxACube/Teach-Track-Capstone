@@ -1,220 +1,243 @@
-
+```html
 {% extends "base.html" %}
 
-{% block title %}
-TeachTrack | Settings
-{% endblock %}
+{% block title %}TeachTrack | Settings{% endblock %}
 
-{% block page_name %}
-Settings
-{% endblock %}
+{% block page_name %}Settings{% endblock %}
 
 {% block content %}
 
-<!-- Page Heading -->
 <section class="welcome-row">
+    <div>
+        <p class="eyebrow">PREFERENCES</p>
+        <h1>Settings</h1>
+        <p class="muted">Manage your account information and personal details.</p>
+    </div>
+</section>
 
-  <div>
-    <p class="eyebrow">PREFERENCES</p>
-    <h1>Settings</h1>
-    <p class="muted">
-      Manage your account and application preferences.
-    </p>
-  </div>
+{% if messages %}
+    {% for message in messages %}
+        <div class="settings-message {{ message.tags }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<section class="panel">
+
+    <div class="panel-heading">
+        <div>
+            <h2>Account Information</h2>
+            <p class="muted">View and update your account details.</p>
+        </div>
+    </div>
+
+    <form method="POST" class="settings-content">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_account">
+
+        <div class="settings-form-grid">
+
+            <div class="settings-field">
+                <label for="{{ account_form.username.id_for_label }}">Username</label>
+                {{ account_form.username }}
+                {% for error in account_form.username.errors %}
+                    <small class="settings-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="settings-field">
+                <label for="{{ account_form.email.id_for_label }}">Email Address</label>
+                {{ account_form.email }}
+                {% for error in account_form.email.errors %}
+                    <small class="settings-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="settings-field">
+                <label for="{{ account_form.first_name.id_for_label }}">First Name</label>
+                {{ account_form.first_name }}
+                {% for error in account_form.first_name.errors %}
+                    <small class="settings-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="settings-field">
+                <label for="{{ account_form.last_name.id_for_label }}">Last Name</label>
+                {{ account_form.last_name }}
+                {% for error in account_form.last_name.errors %}
+                    <small class="settings-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        {% if account_form.non_field_errors %}
+            {% for error in account_form.non_field_errors %}
+                <small class="settings-error">{{ error }}</small>
+            {% endfor %}
+        {% endif %}
+
+        <div class="settings-actions">
+            <button type="submit" class="button button-dark">
+                Save Changes
+            </button>
+        </div>
+
+    </form>
 
 </section>
 
-
-<!-- Profile Information -->
 <section class="panel">
 
-  <div class="panel-heading">
-    <div>
-      <h2>Profile Information</h2>
-      <p class="muted">
-        View and manage your personal information.
-      </p>
-    </div>
-  </div>
-
-  <div class="settings-content">
-
-    <div class="settings-field">
-      <label>Full Name</label>
-      <input
-        type="text"
-        placeholder="Profile information not available"
-        disabled
-      >
+    <div class="panel-heading">
+        <div>
+            <h2>Password Management</h2>
+            <p class="muted">Change your account password securely.</p>
+        </div>
     </div>
 
-    <div class="settings-field">
-      <label>Email Address</label>
-      <input
-        type="email"
-        placeholder="Email address not available"
-        disabled
-      >
-    </div>
+    <form method="POST" class="settings-content">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="change_password">
 
-    <div class="settings-field">
-      <label>Account Type</label>
-      <input
-        type="text"
-        placeholder="Not configured"
-        disabled
-      >
-    </div>
+        <div class="settings-form-grid">
 
-  </div>
+            <div class="settings-field">
+                <label for="{{ password_form.current_password.id_for_label }}">
+                    Current Password
+                </label>
+                {{ password_form.current_password }}
+                {% for error in password_form.current_password.errors %}
+                    <small class="settings-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="settings-field">
+                <label for="{{ password_form.new_password.id_for_label }}">
+                    New Password
+                </label>
+                {{ password_form.new_password }}
+                {% for error in password_form.new_password.errors %}
+                    <small class="settings-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="settings-field">
+                <label for="{{ password_form.confirm_password.id_for_label }}">
+                    Confirm New Password
+                </label>
+                {{ password_form.confirm_password }}
+                {% for error in password_form.confirm_password.errors %}
+                    <small class="settings-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        {% if password_form.non_field_errors %}
+            {% for error in password_form.non_field_errors %}
+                <small class="settings-error">{{ error }}</small>
+            {% endfor %}
+        {% endif %}
+
+        <div class="settings-actions">
+            <button type="submit" class="button button-dark">
+                Change Password
+            </button>
+        </div>
+
+    </form>
 
 </section>
 
-
-<!-- Account Preferences -->
 <section class="panel">
 
-  <div class="panel-heading">
-    <div>
-      <h2>Account Preferences</h2>
-      <p class="muted">
-        Customize your general application preferences.
-      </p>
-    </div>
-  </div>
-
-  <div class="settings-content">
-
-    <div class="settings-field">
-      <label for="language">Language</label>
-      <select id="language" disabled>
-        <option>English</option>
-      </select>
+    <div class="panel-heading">
+        <div>
+            <h2>Profile Information</h2>
+            <p class="muted">Your registered information in TeachTrack.</p>
+        </div>
     </div>
 
-    <div class="settings-field">
-      <label for="timezone">Time Zone</label>
-      <select id="timezone" disabled>
-        <option>Not configured</option>
-      </select>
-    </div>
+    <div class="settings-content">
 
-  </div>
+        <div class="settings-info-row">
+            <span>Account Type</span>
+            <strong>{{ account_role }}</strong>
+        </div>
+
+        {% if account_role == "Teacher" and profile %}
+
+            <div class="settings-info-row">
+                <span>Employee ID</span>
+                <strong>{{ profile.employee_id }}</strong>
+            </div>
+
+            <div class="settings-info-row">
+                <span>Contact Number</span>
+                <strong>{{ profile.contact_number|default:"Not provided" }}</strong>
+            </div>
+
+        {% elif account_role == "Student" and profile %}
+
+            <div class="settings-info-row">
+                <span>Student ID</span>
+                <strong>{{ profile.student_id }}</strong>
+            </div>
+
+            <div class="settings-info-row">
+                <span>Section</span>
+                <strong>{{ profile.section.section_name }}</strong>
+            </div>
+
+            <div class="settings-info-row">
+                <span>Contact Number</span>
+                <strong>{{ profile.contact_number|default:"Not provided" }}</strong>
+            </div>
+
+        {% elif account_role == "Administrator" %}
+
+            <div class="settings-info-row">
+                <span>Access Level</span>
+                <strong>Administrator</strong>
+            </div>
+
+        {% endif %}
+
+    </div>
 
 </section>
 
-
-<!-- Notification Preferences -->
 <section class="panel">
 
-  <div class="panel-heading">
-    <div>
-      <h2>Notification Preferences</h2>
-      <p class="muted">
-        Manage how you receive academic and system notifications.
-      </p>
-    </div>
-  </div>
-
-  <div class="settings-content">
-
-    <div class="settings-option">
-      <div>
-        <h3>Email Notifications</h3>
-        <p class="muted">
-          Receive important updates through email.
-        </p>
-      </div>
-
-      <input type="checkbox" disabled>
+    <div class="panel-heading">
+        <div>
+            <h2>System Information</h2>
+            <p class="muted">Information about the application.</p>
+        </div>
     </div>
 
-    <div class="settings-option">
-      <div>
-        <h3>System Notifications</h3>
-        <p class="muted">
-          Receive updates and announcements within TeachTrack.
-        </p>
-      </div>
+    <div class="settings-content">
 
-      <input type="checkbox" disabled>
+        <div class="settings-info-row">
+            <span>Application Name</span>
+            <strong>TeachTrack Academic Management</strong>
+        </div>
+
+        <div class="settings-info-row">
+            <span>Application Status</span>
+            <strong>Development</strong>
+        </div>
+
+        <div class="settings-info-row">
+            <span>Account Status</span>
+            <strong>Active</strong>
+        </div>
+
     </div>
-
-    <div class="settings-option">
-      <div>
-        <h3>Academic Reminders</h3>
-        <p class="muted">
-          Receive reminders about academic activities and schedules.
-        </p>
-      </div>
-
-      <input type="checkbox" disabled>
-    </div>
-
-  </div>
-
-</section>
-
-
-<!-- Appearance -->
-<section class="panel">
-
-  <div class="panel-heading">
-    <div>
-      <h2>Appearance</h2>
-      <p class="muted">
-        Customize the visual appearance of your workspace.
-      </p>
-    </div>
-  </div>
-
-  <div class="settings-content">
-
-    <div class="settings-field">
-      <label for="theme">Application Theme</label>
-      <select id="theme" disabled>
-        <option>Light Mode</option>
-        <option>Dark Mode</option>
-        <option>System Default</option>
-      </select>
-    </div>
-
-  </div>
-
-</section>
-
-
-<!-- System Information -->
-<section class="panel">
-
-  <div class="panel-heading">
-    <div>
-      <h2>System Information</h2>
-      <p class="muted">
-        Information about the TeachTrack application.
-      </p>
-    </div>
-  </div>
-
-  <div class="settings-content">
-
-    <div class="settings-info-row">
-      <span>Application Name</span>
-      <strong>TeachTrack Academic Management</strong>
-    </div>
-
-    <div class="settings-info-row">
-      <span>Development Status</span>
-      <strong>Frontend Development</strong>
-    </div>
-
-    <div class="settings-info-row">
-      <span>Backend Integration</span>
-      <strong>Pending</strong>
-    </div>
-
-  </div>
 
 </section>
 
 {% endblock %}
+```

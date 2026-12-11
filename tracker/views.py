@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404
 from django.db.models.deletion import ProtectedError
 from django.core.exceptions import ValidationError
 from decimal import Decimal, InvalidOperation
+from django.contrib.auth import update_session_auth_hash
 
 from .forms import (
     StudentForm,
@@ -18,6 +19,8 @@ from .forms import (
     LessonPlanForm,
     AssessmentForm,
     AttendanceSessionForm,
+    AccountSettingsForm,
+    PasswordSettingsForm,
 )
 
 from .models import (
@@ -212,6 +215,15 @@ def dashboard(request):
             "icon_class": "teal-mark",
         })
         
+    if _is_admin_user(request.user):
+        account_role = "Administrator"
+    elif hasattr(request.user, "teacher_profile"):
+        account_role = "Teacher"
+    elif hasattr(request.user, "student_profile"):
+        account_role = "Student"
+    else:
+        account_role = "Unassigned"
+
     context = {
         "total_students": total_students,
         "total_teachers": total_teachers,
@@ -222,6 +234,7 @@ def dashboard(request):
         "lesson_plans_due_count": lesson_plans_due_count,
         "recent_activity": recent_activity,
         "reminders": reminders,
+        "account_role": account_role,
     }
 
     return render(request, "dashboard.html", context)
@@ -351,9 +364,6 @@ def teaching_assignment_delete(request, pk):
     return redirect("subjects")
 
 
-@login_required
-def lesson_plans(request):
-    return render(request, "lesson_plans.html")
 
 
 
@@ -1032,9 +1042,89 @@ def attendance(request):
         },
     )
 
+
 @login_required
 def settings(request):
-    return render(request, "settings.html")
+    user = request.user
+
+    if _is_admin_user(user):
+        account_role = "Administrator"
+        profile = None
+    elif hasattr(user, "teacher_profile"):
+        account_role = "Teacher"
+        profile = user.teacher_profile
+    elif hasattr(user, "student_profile"):
+        account_role = "Student"
+        profile = user.student_profile
+    else:
+        account_role = "Unassigned"
+        profile = None
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        if action == "change_password":
+            password_form = PasswordSettingsForm(
+                user,
+                request.POST
+            )
+            account_form = AccountSettingsForm(instance=user)
+
+            if password_form.is_valid():
+                new_password = password_form.cleaned_data["new_password"]
+
+                user.set_password(new_password)
+                user.save()
+
+                update_session_auth_hash(request, user)
+
+                messages.success(
+                    request,
+                    "Your password has been changed successfully."
+                )
+                return redirect("settings")
+
+        else:
+            account_form = AccountSettingsForm(
+                request.POST,
+                instance=user
+            )
+            password_form = PasswordSettingsForm(user)
+
+            if account_form.is_valid():
+                with transaction.atomic():
+                    updated_user = account_form.save()
+
+                    if account_role == "Teacher" and profile:
+                        profile.first_name = updated_user.first_name
+                        profile.last_name = updated_user.last_name
+                        profile.save()
+
+                    elif account_role == "Student" and profile:
+                        profile.first_name = updated_user.first_name
+                        profile.last_name = updated_user.last_name
+                        profile.email = updated_user.email
+                        profile.save()
+
+                messages.success(
+                    request,
+                    "Your account information has been updated successfully."
+                )
+                return redirect("settings")
+
+    else:
+        account_form = AccountSettingsForm(instance=user)
+        password_form = PasswordSettingsForm(user)
+
+    context = {
+        "account_form": account_form,
+        "password_form": password_form,
+        "account_role": account_role,
+        "profile": profile,
+    }
+
+    return render(request, "settings.html", context)
+
 
 def register(request):
 

@@ -8,13 +8,9 @@ document.addEventListener("DOMContentLoaded", () => {
     [...root.querySelectorAll(selector)];
 
   const sidebar = $("#sidebar");
-  const backdrop = $("#modalBackdrop");
-  const modal = $(".modal", backdrop);
   const toast = $("#toast");
-  const quickForm = $("#quickForm");
 
   let toastTimer;
-  let previousFocus = null;
 
   const todayDate = $("#todayDate");
 
@@ -66,128 +62,6 @@ document.addEventListener("DOMContentLoaded", () => {
     link.addEventListener("click", closeSidebar);
   });
 
-  const modalTitles = {
-    quickAdd: "Create something new",
-    lessonModal: "Create lesson plan",
-    assessmentModal: "Create assessment",
-    subjectModal: "Add a subject",
-    studentModal: "Add a student"
-  };
-
-  function openModal(title) {
-
-    if (!backdrop) return;
-
-    previousFocus = document.activeElement;
-
-    const modalTitle = $("#modalTitle");
-    const itemName = $("#itemName");
-
-    if (modalTitle) {
-      modalTitle.textContent = title;
-    }
-
-    backdrop.classList.add("open");
-    backdrop.setAttribute("aria-hidden", "false");
-
-    itemName?.focus();
-
-  }
-
-  function closeModal() {
-
-    if (!backdrop?.classList.contains("open")) return;
-
-    backdrop.classList.remove("open");
-    backdrop.setAttribute("aria-hidden", "true");
-
-    quickForm?.reset();
-
-    previousFocus?.focus();
-    previousFocus = null;
-
-  }
-
-  $$("[data-modal]").forEach(button => {
-
-    button.addEventListener("click", () => {
-
-      const title =
-        modalTitles[button.dataset.modal] ||
-        "Create new item";
-
-      openModal(title);
-
-    });
-
-  });
-
-  $("#closeModal")?.addEventListener("click", closeModal);
-  $("#cancelModal")?.addEventListener("click", closeModal);
-
-  backdrop?.addEventListener("click", event => {
-
-    if (event.target === backdrop) {
-      closeModal();
-    }
-
-  });
-
-  document.addEventListener("keydown", event => {
-
-    if (!backdrop?.classList.contains("open")) return;
-
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeModal();
-      return;
-    }
-
-    if (event.key === "Tab" && modal) {
-
-      const focusableElements = $$(
-        'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-        modal
-      );
-
-      if (focusableElements.length === 0) {
-        event.preventDefault();
-        modal.focus();
-        return;
-      }
-
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-
-      if (event.shiftKey && document.activeElement === firstElement) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (
-        !event.shiftKey &&
-        document.activeElement === lastElement
-      ) {
-        event.preventDefault();
-        firstElement.focus();
-      }
-
-    }
-
-  });
-
-
-  quickForm?.addEventListener("submit", event => {
-
-    event.preventDefault();
-
-    const name = $("#itemName")?.value.trim();
-
-    if (!name) return;
-
-    closeModal();
-
-    showToast(`Demo only: "${name}" was not saved.`);
-
-  });
 
   $$("[data-toast]").forEach(button => {
 
