@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}TeachTrack | My Attendance{% endblock %}
+{% block page_name %}Attendance{% endblock %}
+{% block content %}
+<section class="welcome-row"><div><p class="eyebrow">MY ACADEMIC RECORD</p><h1>My Attendance</h1><p class="muted">Attendance history for {{ student.first_name }} {{ student.last_name }} · {{ student.section.section_name }}</p></div></section>
+<section class="stats-grid attendance-stats">
+  <div class="stat-card"><p class="muted">Total Records</p><h2>{{ total_records }}</h2></div>
+  <div class="stat-card"><p class="muted">Present</p><h2>{{ counts.present }}</h2></div>
+  <div class="stat-card"><p class="muted">Absent</p><h2>{{ counts.absent }}</h2></div>
+  <div class="stat-card"><p class="muted">Late</p><h2>{{ counts.late }}</h2></div>
+  <div class="stat-card"><p class="muted">Excused</p><h2>{{ counts.excused }}</h2></div>
+  <div class="stat-card"><p class="muted">Attendance Rate</p><h2>{{ attendance_percentage }}%</h2></div>
+</section>
+<section class="panel"><div class="panel-header"><div><h2>Attendance History</h2><p class="muted">These records are view-only.</p></div></div><div class="student-table-wrapper"><table class="student-table"><thead><tr><th>Subject</th><th>Section</th><th>Date</th><th>Status</th><th>Remarks</th></tr></thead><tbody>{% for record in attendance_records %}<tr><td>{{ record.teaching_assignment.subject.subject_code }} — {{ record.teaching_assignment.subject.subject_name }}</td><td>{{ record.teaching_assignment.section.section_name }}</td><td>{{ record.attendance_date|date:"M d, Y" }}</td><td>{{ record.get_status_display }}</td><td>{{ record.remarks|default:"—" }}</td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state"><h3>No attendance records yet</h3><p>Your attendance history will appear here after your teacher records attendance.</p></div></td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

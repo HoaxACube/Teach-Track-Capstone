@@ -8,7 +8,7 @@
   <div>
     <p class="eyebrow">WORKSPACE</p>
     <h1>{% if can_manage %}Subjects & Teaching Assignments{% else %}My Subjects{% endif %}</h1>
-    <p class="muted">{% if can_manage %}Manage subjects and assign teachers to sections and academic years.{% else %}View the subjects and classes assigned to you.{% endif %}</p>
+    <p class="muted">{% if can_manage %}Manage subjects and assign teachers to sections and academic years.{% elif is_student %}View the subjects and teaching assignments for your section.{% else %}View the subjects and classes assigned to you.{% endif %}</p>
   </div>
   {% if can_manage %}
   <div class="subject-actions">
@@ -24,7 +24,7 @@
 
 <section class="panel subject-panel">
   <div class="panel-header">
-    <div><h2>Subjects</h2><p class="muted">{% if can_manage %}All subjects currently registered in TeachTrack.{% else %}Subjects connected to your teaching assignments.{% endif %}</p></div>
+    <div><h2>Subjects</h2><p class="muted">{% if can_manage %}All subjects currently registered in TeachTrack.{% elif is_student %}Subjects offered to your section.{% else %}Subjects connected to your teaching assignments.{% endif %}</p></div>
     <span class="subject-count">{{ subjects|length }} subject{{ subjects|length|pluralize }}</span>
   </div>
   <div class="student-table-wrapper">
@@ -36,7 +36,7 @@
           <td><strong>{{ subject.subject_name }}</strong></td>
           <td>{{ subject.subject_code }}</td>
           <td>{{ subject.description|default:"—"|truncatechars:90 }}</td>
-          <td>{{ subject.teaching_assignments.count }}</td>
+          <td>{% if is_student %}Available{% else %}{{ subject.teaching_assignments.count }}{% endif %}</td>
           {% if can_manage %}
           <td class="subject-row-actions">
             <a class="text-action" href="{% url 'subject_edit' subject.pk %}">Edit</a>
@@ -55,7 +55,7 @@
 </section>
 
 <section class="panel subject-panel">
-  <div class="panel-header"><div><h2>Teaching Assignments</h2><p class="muted">{% if can_manage %}Teachers, subjects, sections, and academic years connected together.{% else %}Your assigned classes and academic years.{% endif %}</p></div><span class="subject-count">{{ assignments|length }} assignment{{ assignments|length|pluralize }}</span></div>
+  <div class="panel-header"><div><h2>Teaching Assignments</h2><p class="muted">{% if can_manage %}Teachers, subjects, sections, and academic years connected together.{% elif is_student %}Subjects assigned to your section and their academic years.{% else %}Your assigned classes and academic years.{% endif %}</p></div><span class="subject-count">{{ assignments|length }} assignment{{ assignments|length|pluralize }}</span></div>
   <div class="student-table-wrapper">
     <table class="student-table subject-table">
       <thead><tr>{% if can_manage %}<th>Teacher</th>{% endif %}<th>Subject</th><th>Section</th><th>Academic Year</th>{% if can_manage %}<th>Actions</th>{% endif %}</tr></thead>
@@ -69,7 +69,7 @@
           {% if can_manage %}<td><form method="post" action="{% url 'teaching_assignment_delete' assignment.pk %}" onsubmit="return confirm('Delete this teaching assignment? Existing academic records will prevent deletion.');">{% csrf_token %}<button class="text-action danger-action" type="submit">Remove</button></form></td>{% endif %}
         </tr>
         {% empty %}
-        <tr><td colspan="{% if can_manage %}5{% else %}3{% endif %}"><div class="empty-state compact-empty"><div class="empty-state-icon">▤</div><h3>No teaching assignments yet</h3><p>{% if can_manage %}Create an assignment to connect a teacher, subject, section, and academic year.{% else %}Your teaching assignments will appear here once an administrator assigns your classes.{% endif %}</p>{% if can_manage %}<button class="button button-dark" type="button" id="openAssignmentModalEmpty">Assign a Teacher</button>{% endif %}</div></td></tr>
+        <tr><td colspan="{% if can_manage %}5{% else %}3{% endif %}"><div class="empty-state compact-empty"><div class="empty-state-icon">▤</div><h3>No teaching assignments yet</h3><p>{% if can_manage %}Create an assignment to connect a teacher, subject, section, and academic year.{% elif is_student %}No subjects have been assigned to your section yet. Contact your administrator.{% else %}Your teaching assignments will appear here once an administrator assigns your classes.{% endif %}</p>{% if can_manage %}<button class="button button-dark" type="button" id="openAssignmentModalEmpty">Assign a Teacher</button>{% endif %}</div></td></tr>
         {% endfor %}
       </tbody>
     </table>

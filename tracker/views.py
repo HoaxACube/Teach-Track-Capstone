@@ -21,6 +21,7 @@ from .forms import (
     AttendanceSessionForm,
     AccountSettingsForm,
     PasswordSettingsForm,
+    SectionForm,
 )
 
 from .models import (
@@ -40,6 +41,39 @@ from .models import (
 def dashboard(request):
     from django.utils import timezone
 
+    section_form = SectionForm()
+    open_section_modal = False
+
+    if request.method == "POST":
+        if not _is_admin_user(request.user):
+            raise PermissionDenied
+
+        action = request.POST.get("action")
+
+        if action == "create_section":
+            section_form = SectionForm(request.POST)
+            if section_form.is_valid():
+                section_form.save()
+                messages.success(request, "Section created successfully.")
+                return redirect("dashboard")
+            open_section_modal = True
+
+        elif action == "remove_section":
+            section_id = request.POST.get("section_id")
+            section = get_object_or_404(Section, pk=section_id)
+            try:
+                section.delete()
+                messages.success(request, "Section removed successfully.")
+            except ProtectedError:
+                messages.error(
+                    request,
+                    "This section cannot be removed because it is assigned to students or teaching assignments. Reassign those records first."
+                )
+            return redirect("dashboard")
+
+        else:
+            raise PermissionDenied
+
     total_students = Student.objects.count()
     total_teachers = TeacherProfile.objects.count()
     total_subjects = Subject.objects.count()
@@ -49,6 +83,54 @@ def dashboard(request):
     ).distinct()
 
     today = timezone.localdate()
+
+    # Students receive a separate dashboard containing only their own records.
+    if not _is_admin_user(request.user) and hasattr(request.user, "student_profile"):
+        student = request.user.student_profile
+        assignments = TeachingAssignment.objects.filter(
+            section=student.section
+        ).select_related("subject", "section", "academic_year").order_by(
+            "subject__subject_code"
+        )
+        grades = Grade.objects.filter(student=student).select_related(
+            "assessment", "assessment__teaching_assignment__subject"
+        ).order_by("-assessment__assessment_date")
+        grade_percentages = [
+            (grade.score / grade.assessment.total_points) * 100
+            for grade in grades
+            if grade.assessment.total_points
+        ]
+        average_percentage = (
+            round(sum(grade_percentages) / len(grade_percentages), 2)
+            if grade_percentages else 0
+        )
+        attendance_records = Attendance.objects.filter(student=student)
+        attendance_counts = {
+            status: attendance_records.filter(status=status).count()
+            for status, label in Attendance.STATUS_CHOICES
+        }
+        counted_attendance = (
+            attendance_counts["present"]
+            + attendance_counts["absent"]
+            + attendance_counts["late"]
+        )
+        attendance_percentage = (
+            round(
+                (attendance_counts["present"] + attendance_counts["late"])
+                / counted_attendance * 100, 2
+            ) if counted_attendance else 0
+        )
+        return render(request, "student_dashboard.html", {
+            "student": student,
+            "assignments": assignments,
+            "subject_count": assignments.values("subject_id").distinct().count(),
+            "grade_count": grades.count(),
+            "average_percentage": average_percentage,
+            "attendance_counts": attendance_counts,
+            "attendance_total": attendance_records.count(),
+            "attendance_percentage": attendance_percentage,
+            "recent_grades": grades[:5],
+        })
 
     incomplete_attendance_count = 0
 
@@ -235,6 +317,9 @@ def dashboard(request):
         "recent_activity": recent_activity,
         "reminders": reminders,
         "account_role": account_role,
+        "section_form": section_form,
+        "sections_for_removal": Section.objects.order_by("section_name"),
+        "open_section_modal": open_section_modal,
     }
 
     return render(request, "dashboard.html", context)
@@ -260,6 +345,12 @@ def _subjects_page_context(request, subject_form=None, assignment_form=None, edi
         subject_list = Subject.objects.filter(
             teaching_assignments__teacher__user=request.user
         ).distinct()
+    elif hasattr(request.user, "student_profile"):
+        student = request.user.student_profile
+        assignments = TeachingAssignment.objects.filter(section=student.section)
+        subject_list = Subject.objects.filter(
+            teaching_assignments__section=student.section
+        ).distinct()
     else:
         raise PermissionDenied
 
@@ -272,6 +363,7 @@ def _subjects_page_context(request, subject_form=None, assignment_form=None, edi
         "subjects": subject_list,
         "assignments": assignments,
         "can_manage": is_admin,
+        "is_student": hasattr(request.user, "student_profile"),
         "subject_form": subject_form or SubjectForm(),
         "assignment_form": assignment_form or TeachingAssignmentForm(),
         "editing_subject": editing_subject,
@@ -652,6 +744,26 @@ def _grades_page_context(user, form=None, editing_assessment=None):
 
 @login_required
 def grades(request):
+    if not _is_admin_user(request.user) and hasattr(request.user, "student_profile"):
+        student = request.user.student_profile
+        student_grades = Grade.objects.filter(student=student).select_related(
+            "assessment",
+            "assessment__teaching_assignment__subject",
+            "assessment__teaching_assignment__section",
+        ).order_by("-assessment__assessment_date", "-date_recorded")
+        grade_rows = []
+        for grade in student_grades:
+            percentage = (
+                round((grade.score / grade.assessment.total_points) * 100, 2)
+                if grade.assessment.total_points else 0
+            )
+            grade_rows.append({"grade": grade, "percentage": percentage})
+        return render(request, "student_grades.html", {
+            "student": student,
+            "grade_rows": grade_rows,
+            "total_grades": len(grade_rows),
+        })
+
     assignments = _assessment_assignments_for_user(request.user)
 
     if request.method == "POST":
@@ -855,6 +967,30 @@ def _attendance_assignments_for_user(user):
 def attendance(request):
     from django.utils import timezone
 
+    if not _is_admin_user(request.user) and hasattr(request.user, "student_profile"):
+        student = request.user.student_profile
+        records = Attendance.objects.filter(student=student).select_related(
+            "teaching_assignment__subject",
+            "teaching_assignment__section",
+            "teaching_assignment__academic_year",
+        ).order_by("-attendance_date", "-date_recorded")
+        counts = {
+            status: records.filter(status=status).count()
+            for status, label in Attendance.STATUS_CHOICES
+        }
+        counted = counts["present"] + counts["absent"] + counts["late"]
+        attendance_percentage = (
+            round((counts["present"] + counts["late"]) / counted * 100, 2)
+            if counted else 0
+        )
+        return render(request, "student_attendance.html", {
+            "student": student,
+            "attendance_records": records,
+            "total_records": records.count(),
+            "counts": counts,
+            "attendance_percentage": attendance_percentage,
+        })
+
     assignments = _attendance_assignments_for_user(request.user)
 
     selected_assignment = None
@@ -916,7 +1052,7 @@ def attendance(request):
                     "Attendance saved successfully."
                 )
                 return redirect(
-                    f"{request.path}?assignment={selected_assignment.pk}"
+                    f"{request.path}?teaching_assignment={selected_assignment.pk}"
                     f"&date={selected_date.isoformat()}"
                 )
 
@@ -1034,11 +1170,15 @@ def attendance(request):
             "selected_assignment": selected_assignment,
             "selected_date": selected_date,
             "students": students,
+            "student_rows": student_rows,
             "existing_attendance": existing_attendance,
             "attendance_records": attendance_records,
             "statistics": statistics,
             "has_teaching_assignments": assignments.exists(),
-            "can_manage_attendance": _is_admin_user(request.user),
+            "can_manage_attendance": (
+                _is_admin_user(request.user)
+                or hasattr(request.user, "teacher_profile")
+            ),
         },
     )
 

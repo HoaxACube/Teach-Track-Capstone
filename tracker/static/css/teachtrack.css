@@ -98,17 +98,33 @@ body {
 .nav-icon { width: 17px; text-align: center; font-size: 16px; }
 
 .sidebar-bottom { margin-top: auto; }
-.help-card {
+.quick-card {
   margin: 16px 4px 20px;
-  padding: 15px;
+  padding: 14px;
   background: #222a27;
   border: 1px solid #303b36;
   border-radius: 10px;
 }
-.help-icon { color: #9fd2c6; font-size: 18px; margin-bottom: 8px; }
-.help-card strong { font-size: 12px; }
-.help-card p { color: #aeb8b1; font-size: 11px; line-height: 1.5; margin: 6px 0 10px; }
-.help-card a { font-size: 11px; color: #a5d9cf; text-decoration: none; }
+.quick-card-heading { display: flex; align-items: center; gap: 8px; }
+.quick-card-icon { color: #9fd2c6; font-size: 16px; }
+.quick-card strong { font-size: 12px; color: #f0f3f0; }
+.quick-card p { color: #aeb8b1; font-size: 11px; line-height: 1.5; margin: 7px 0 10px; }
+.quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  color: #a5d9cf;
+  font-size: 11px;
+  text-decoration: none;
+  border-top: 1px solid #303b36;
+  transition: color .2s;
+}
+.quick-link:hover { color: #ffffff; }
+.quick-link span { color: #7fae9f; }
+.date-pill { white-space: nowrap; }
+.date-pill #todayDate { display: inline; }
 
 .profile {
   border-top: 1px solid #303633;
@@ -159,16 +175,7 @@ body {
   background: #58a889;
   margin-right: 6px;
 }
-.notification-button { position: relative; color: #454c47; }
-.notification-button i {
-  position: absolute;
-  right: 2px;
-  top: 3px;
-  width: 6px;
-  height: 6px;
-  background: #d46e5f;
-  border-radius: 50%;
-}
+
 .top-avatar { background: #d9e8e2; }
 
 .welcome-row {

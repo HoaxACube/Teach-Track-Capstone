@@ -36,6 +36,11 @@ Dashboard
 
 </section>
 
+{% if messages %}
+  {% for message in messages %}
+    <p class="student-message {% if message.tags == 'error' %}message-error{% endif %}">{{ message }}</p>
+  {% endfor %}
+{% endif %}
 
 <section class="stats-grid" aria-label="Academic overview">
 
@@ -169,6 +174,15 @@ Dashboard
     <div class="action-grid">
 
       {% if account_role == "Administrator" %}
+
+        <button type="button" class="action-tile" id="openSectionModal">
+          <span class="action-symbol">↔</span>
+          <span>
+            <strong>Manage sections</strong>
+            <small>Add or remove class sections</small>
+          </span>
+          <b>↗</b>
+        </button>
 
         <a class="action-tile" href="{% url 'students' %}">
           <span class="action-symbol">＋</span>
@@ -405,5 +419,67 @@ Dashboard
   </span>
 
 </footer>
+
+{% if account_role == "Administrator" %}
+<div class="modal-backdrop {% if open_section_modal %}open{% endif %}" id="sectionModalBackdrop" aria-hidden="{% if open_section_modal %}false{% else %}true{% endif %}">
+  <section class="modal student-modal" role="dialog" aria-modal="true" aria-labelledby="sectionModalTitle">
+    <div class="modal-head">
+      <div>
+        <p class="eyebrow">ADMINISTRATOR QUICK ACCESS</p>
+        <h2 id="sectionModalTitle">Manage Sections</h2>
+      </div>
+      <button type="button" class="icon-button" id="closeSectionModal" aria-label="Close dialog">×</button>
+    </div>
+
+    <div class="section-management-block">
+      <h3>Create a section</h3>
+      <form method="post" action="{% url 'dashboard' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_section">
+        {% if section_form.non_field_errors %}<div class="student-form-errors">{{ section_form.non_field_errors }}</div>{% endif %}
+        <div class="student-form-grid">
+          {% for field in section_form %}
+            <div class="student-form-field">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<small class="student-field-error">{{ error }}</small>{% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="button button-dark">Create Section</button>
+        </div>
+      </form>
+    </div>
+
+    <hr>
+
+    <div class="section-management-block">
+      <h3>Remove an unused section</h3>
+      <form method="post" action="{% url 'dashboard' %}" onsubmit="return confirm('Are you sure you want to remove this section?');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="remove_section">
+        <div class="student-form-grid">
+          <div class="student-form-field">
+            <label for="sectionToRemove">Select section</label>
+            <select name="section_id" id="sectionToRemove" required>
+              <option value="">Choose a section</option>
+              {% for section in sections_for_removal %}
+                <option value="{{ section.pk }}">{{ section.section_name }} — {{ section.grade_level }}</option>
+              {% empty %}
+                <option value="" disabled>No sections available</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <p class="form-help">Sections linked to students or teaching assignments cannot be removed. Reassign those records first.</p>
+        <div class="modal-actions">
+          <button type="submit" class="button button-dark" {% if not sections_for_removal %}disabled{% endif %}>Remove Section</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endif %}
 
 {% endblock %}

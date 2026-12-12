@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}TeachTrack | My Grades{% endblock %}
+{% block page_name %}Grades{% endblock %}
+{% block content %}
+<section class="welcome-row"><div><p class="eyebrow">MY ACADEMIC RECORD</p><h1>My Grades</h1><p class="muted">Assessment results recorded for {{ student.first_name }} {{ student.last_name }}.</p></div></section>
+<section class="stats-grid"><article class="stat-card"><p class="muted">Recorded Grades</p><h2>{{ total_grades }}</h2></article></section>
+<section class="panel"><div class="panel-header"><div><h2>Assessment Results</h2><p class="muted">Only your own grades are shown here.</p></div></div><div class="student-table-wrapper"><table class="student-table"><thead><tr><th>Assessment</th><th>Subject</th><th>Type</th><th>Date</th><th>Score</th><th>Total Points</th><th>Percentage</th></tr></thead><tbody>{% for row in grade_rows %}<tr><td><strong>{{ row.grade.assessment.title }}</strong></td><td>{{ row.grade.assessment.teaching_assignment.subject.subject_code }} — {{ row.grade.assessment.teaching_assignment.subject.subject_name }}</td><td>{{ row.grade.assessment.get_assessment_type_display }}</td><td>{{ row.grade.assessment.assessment_date|date:"M d, Y" }}</td><td>{{ row.grade.score|floatformat:2 }}</td><td>{{ row.grade.assessment.total_points|floatformat:2 }}</td><td><strong>{{ row.percentage }}%</strong></td></tr>{% empty %}<tr><td colspan="7"><div class="empty-state"><h3>No grades recorded yet</h3><p>Your grades will appear here after your teacher records them.</p></div></td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

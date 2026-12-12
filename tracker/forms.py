@@ -55,6 +55,20 @@ class SubjectForm(forms.ModelForm):
         }
 
 
+class SectionForm(forms.ModelForm):
+    class Meta:
+        model = Section
+        fields = ["section_name", "grade_level"]
+        labels = {
+            "section_name": "Section name",
+            "grade_level": "Grade level",
+        }
+        widgets = {
+            "section_name": forms.TextInput(attrs={"placeholder": "e.g. BSIT C"}),
+            "grade_level": forms.TextInput(attrs={"placeholder": "e.g. College"}),
+        }
+
+
 class TeachingAssignmentForm(forms.ModelForm):
     class Meta:
         model = TeachingAssignment

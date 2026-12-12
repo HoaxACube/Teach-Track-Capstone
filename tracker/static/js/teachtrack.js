@@ -17,10 +17,10 @@ document.addEventListener("DOMContentLoaded", () => {
   if (todayDate) {
     const today = new Date();
 
-    todayDate.textContent = today.toLocaleDateString("en-US", {
-      weekday: "long",
+    todayDate.textContent = today.toLocaleDateString("en-PH", {
+      weekday: "short",
       year: "numeric",
-      month: "long",
+      month: "short",
       day: "numeric"
     });
   }
@@ -58,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   });
 
-  $$(".nav-link").forEach(link => {
+  $$(".nav-link, .quick-link").forEach(link => {
     link.addEventListener("click", closeSidebar);
   });
 
@@ -82,13 +82,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
   });
-
-  $("#notifications")?.addEventListener("click", () => {
-
-    showToast("You're all caught up on notifications.");
-
-  });
-
 
   $("#profileMenu")?.addEventListener("click", () => {
 
@@ -150,6 +143,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   connectModal("#subjectModalBackdrop", ["#openSubjectModal", "#openSubjectModalEmpty"], ["#closeSubjectModal"]);
   connectModal("#assignmentModalBackdrop", ["#openAssignmentModal", "#openAssignmentModalEmpty"], ["#closeAssignmentModal", "#cancelAssignmentModal"]);
+
+  // Administrator dashboard section management modal
+  connectModal("#sectionModalBackdrop", ["#openSectionModal"], ["#closeSectionModal"]);
 
 
   const lessonPlanBackdrop = $("#lessonPlanModalBackdrop");

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}TeachTrack | Student Dashboard{% endblock %}
+{% block page_name %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="welcome-row">
+  <div>
+    <p class="eyebrow">STUDENT DASHBOARD</p>
+    <h1>Welcome, {{ student.first_name }} <span class="wave">✦</span></h1>
+    <p class="muted">{{ student.section.section_name }} · Student ID: {{ student.student_id }}</p>
+  </div>
+</section>
+
+<section class="stats-grid" aria-label="My academic overview">
+  <article class="stat-card"><div class="stat-top"><span>My Subjects</span><span class="stat-icon">▤</span></div><div class="stat-value">{{ subject_count }}</div><div class="stat-foot">Subjects in your section</div></article>
+  <article class="stat-card"><div class="stat-top"><span>Recorded Grades</span><span class="stat-icon">▣</span></div><div class="stat-value">{{ grade_count }}</div><div class="stat-foot">Your graded assessments</div></article>
+  <article class="stat-card"><div class="stat-top"><span>Average Percentage</span><span class="stat-icon">%</span></div><div class="stat-value">{{ average_percentage }}%</div><div class="stat-foot">Based on your recorded grades</div></article>
+  <article class="stat-card"><div class="stat-top"><span>Attendance Rate</span><span class="stat-icon">✓</span></div><div class="stat-value">{{ attendance_percentage }}%</div><div class="stat-foot">Present and late records</div></article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel schedule-panel">
+    <div class="panel-heading"><div><p class="eyebrow">ACADEMIC RECORD</p><h2>Recent Grades</h2></div><a class="text-button" href="{% url 'grades' %}">View all ↗</a></div>
+    {% for grade in recent_grades %}
+      <div class="activity-row"><span class="activity-icon blue-bg">▣</span><div><strong>{{ grade.assessment.title }}</strong><small>{{ grade.assessment.teaching_assignment.subject.subject_name }}</small></div><span class="activity-check">{{ grade.score|floatformat:2 }} / {{ grade.assessment.total_points|floatformat:2 }}</span></div>
+    {% empty %}<div class="empty-state"><h3>No grades recorded yet</h3><p>Your assessment results will appear here once your teacher records them.</p></div>{% endfor %}
+  </article>
+  <article class="panel actions-panel">
+    <div class="panel-heading"><div><p class="eyebrow">MY RECORDS</p><h2>Quick links</h2></div></div>
+    <div class="action-grid">
+      <a class="action-tile" href="{% url 'subjects' %}"><span class="action-symbol">▤</span><span><strong>My Subjects</strong><small>View your section's subjects</small></span><b>↗</b></a>
+      <a class="action-tile" href="{% url 'grades' %}"><span class="action-symbol">▣</span><span><strong>My Grades</strong><small>Review your assessment results</small></span><b>↗</b></a>
+      <a class="action-tile" href="{% url 'attendance' %}"><span class="action-symbol">✓</span><span><strong>My Attendance</strong><small>Review your attendance records</small></span><b>↗</b></a>
+    </div>
+  </article>
+</section>
+{% endblock %}
