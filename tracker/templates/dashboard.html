@@ -12,7 +12,6 @@ Dashboard
 {% block content %}
 
 <section class="welcome-row">
-
   <div>
     <p class="eyebrow" id="todayDate"></p>
 
@@ -32,13 +31,13 @@ Dashboard
       Here's what's happening with your classes today.
     </p>
   </div>
-
-
 </section>
 
 {% if messages %}
   {% for message in messages %}
-    <p class="student-message {% if message.tags == 'error' %}message-error{% endif %}">{{ message }}</p>
+    <p class="student-message {% if message.tags == 'error' %}message-error{% endif %}">
+      {{ message }}
+    </p>
   {% endfor %}
 {% endif %}
 
@@ -58,7 +57,6 @@ Dashboard
     </div>
   </article>
 
-
   <article class="stat-card">
     <div class="stat-top">
       <span>Quizzes ungraded</span>
@@ -73,7 +71,6 @@ Dashboard
     </div>
   </article>
 
-
   <article class="stat-card">
     <div class="stat-top">
       <span>Lesson plans due</span>
@@ -87,7 +84,6 @@ Dashboard
       No lesson plans yet
     </div>
   </article>
-
 
   <article class="stat-card">
     <div class="stat-top">
@@ -105,9 +101,9 @@ Dashboard
 
 </section>
 
-
 <section class="dashboard-grid">
 
+  <!-- TODAY'S CLASSES -->
   <article class="panel schedule-panel">
 
     <div class="panel-heading">
@@ -115,34 +111,29 @@ Dashboard
         <p class="eyebrow">YOUR SCHEDULE</p>
         <h2>Today's classes</h2>
       </div>
-
-      <button
-        type="button"
-        class="text-button"
-        data-toast="Calendar view is not available yet."
-      >
-        View calendar ↗
-      </button>
     </div>
 
-
-    {% for activity in recent_activity %}
+    {% for assignment in today_classes %}
 
       <div class="activity-row">
 
-        <span class="activity-icon {{ activity.icon_class }}">
-          {{ activity.icon }}
-        </span>
+        <span class="activity-icon blue-bg">📚</span>
 
         <div>
-          <strong>{{ activity.type }}</strong>
+          <strong>{{ assignment.subject.subject_name }}</strong>
+
           <small>
-            {{ activity.title }} · {{ activity.detail }}
+            {{ assignment.section.section_name }}
+
+            {% if account_role == "Administrator" %}
+              · {{ assignment.teacher.first_name }}
+              {{ assignment.teacher.last_name }}
+            {% endif %}
           </small>
         </div>
 
         <span class="activity-check">
-          {{ activity.date|date:"M d" }}
+          Active
         </span>
 
       </div>
@@ -150,9 +141,9 @@ Dashboard
     {% empty %}
 
       <div class="empty-state">
-        <h3>No recent activity</h3>
+        <h3>No assigned classes</h3>
         <p>
-          Your activity will appear here as you use Teach Track.
+          Active teaching assignments will appear here.
         </p>
       </div>
 
@@ -160,7 +151,7 @@ Dashboard
 
   </article>
 
-
+  <!-- QUICK ACTIONS -->
   <article class="panel actions-panel">
 
     <div class="panel-heading">
@@ -169,7 +160,6 @@ Dashboard
         <h2>Quick actions</h2>
       </div>
     </div>
-
 
     <div class="action-grid">
 
@@ -213,11 +203,7 @@ Dashboard
 
       {% elif account_role == "Teacher" %}
 
-        <button
-          type="button"
-          class="action-tile"
-          id="openLessonModal"
-        >
+        <button type="button" class="action-tile" id="openLessonModal">
           <span class="action-symbol">＋</span>
           <span>
             <strong>Create lesson plan</strong>
@@ -226,11 +212,7 @@ Dashboard
           <b>↗</b>
         </button>
 
-        <button
-          type="button"
-          class="action-tile"
-          id="openAssessmentModal"
-        >
+        <button type="button" class="action-tile" id="openAssessmentModal">
           <span class="action-symbol">＋</span>
           <span>
             <strong>Create assessment</strong>
@@ -271,16 +253,14 @@ Dashboard
       {% endif %}
 
     </div>
-
   </article>
 
 </section>
 
-
+<!-- MY SUBJECTS -->
 <section class="subjects-section">
 
   <div class="section-heading">
-
     <div>
       <p class="eyebrow">YOUR TEACHING LOAD</p>
 
@@ -290,22 +270,16 @@ Dashboard
       </h2>
     </div>
 
-    <a
-      class="text-button"
-      href="{% url 'subjects' %}"
-    >
+    <a class="text-button" href="{% url 'subjects' %}">
       See all subjects ↗
     </a>
-
   </div>
-
 
   <div class="subject-grid">
 
     {% for subject in my_subjects %}
 
       <article class="panel">
-
         <h3>{{ subject.subject_name }}</h3>
 
         <p class="muted">
@@ -315,7 +289,6 @@ Dashboard
         <p>
           {{ subject.description|default:"No description available." }}
         </p>
-
       </article>
 
     {% empty %}
@@ -327,10 +300,7 @@ Dashboard
           You don't have any assigned subjects yet.
         </p>
 
-        <a
-          href="{% url 'subjects' %}"
-          class="button button-dark"
-        >
+        <a href="{% url 'subjects' %}" class="button button-dark">
           Go to My Subjects
         </a>
       </div>
@@ -341,7 +311,7 @@ Dashboard
 
 </section>
 
-
+<!-- RECENT ACTIVITY AND REMINDERS -->
 <section class="bottom-grid">
 
   <article class="panel activity-panel">
@@ -353,15 +323,40 @@ Dashboard
       </div>
     </div>
 
-    <div class="empty-state">
-      <h3>No recent activity</h3>
-      <p>
-        Your activity will appear here as you use Teach Track.
-      </p>
-    </div>
+    {% for activity in recent_activity %}
+
+      <div class="activity-row">
+
+        <span class="activity-icon {{ activity.icon_class }}">
+          {{ activity.icon }}
+        </span>
+
+        <div>
+          <strong>{{ activity.type }}</strong>
+
+          <small>
+            {{ activity.title }} · {{ activity.detail }}
+          </small>
+        </div>
+
+        <span class="activity-check">
+          {{ activity.date|date:"M d" }}
+        </span>
+
+      </div>
+
+    {% empty %}
+
+      <div class="empty-state">
+        <h3>No recent activity</h3>
+        <p>
+          Your activity will appear here as you use TeachTrack.
+        </p>
+      </div>
+
+    {% endfor %}
 
   </article>
-
 
   <article class="panel reminders-panel">
 
@@ -371,9 +366,10 @@ Dashboard
         <h2>Reminders</h2>
       </div>
 
-      <span class="reminder-count">{{ reminders|length }}</span>
+      <span class="reminder-count">
+        {{ reminders|length }}
+      </span>
     </div>
-
 
     {% for reminder in reminders %}
 
@@ -405,49 +401,76 @@ Dashboard
 
 </section>
 
-
-<footer class="footer">
-
-  <span>© 2026 TeachTrack</span>
-
-  <span>
-    Designed for better teaching <b>✦</b>
-  </span>
-
-  <span>
-    Academic management, simplified.
-  </span>
-
-</footer>
-
+<!-- ADMINISTRATOR SECTION MANAGEMENT MODAL -->
 {% if account_role == "Administrator" %}
-<div class="modal-backdrop {% if open_section_modal %}open{% endif %}" id="sectionModalBackdrop" aria-hidden="{% if open_section_modal %}false{% else %}true{% endif %}">
-  <section class="modal student-modal" role="dialog" aria-modal="true" aria-labelledby="sectionModalTitle">
+
+<div
+  class="modal-backdrop {% if open_section_modal %}open{% endif %}"
+  id="sectionModalBackdrop"
+  aria-hidden="{% if open_section_modal %}false{% else %}true{% endif %}"
+>
+  <section
+    class="modal student-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sectionModalTitle"
+  >
+
     <div class="modal-head">
       <div>
         <p class="eyebrow">ADMINISTRATOR QUICK ACCESS</p>
         <h2 id="sectionModalTitle">Manage Sections</h2>
       </div>
-      <button type="button" class="icon-button" id="closeSectionModal" aria-label="Close dialog">×</button>
+
+      <button
+        type="button"
+        class="icon-button"
+        id="closeSectionModal"
+        aria-label="Close dialog"
+      >
+        ×
+      </button>
     </div>
 
     <div class="section-management-block">
       <h3>Create a section</h3>
+
       <form method="post" action="{% url 'dashboard' %}">
         {% csrf_token %}
         <input type="hidden" name="action" value="create_section">
-        {% if section_form.non_field_errors %}<div class="student-form-errors">{{ section_form.non_field_errors }}</div>{% endif %}
+
+        {% if section_form.non_field_errors %}
+          <div class="student-form-errors">
+            {{ section_form.non_field_errors }}
+          </div>
+        {% endif %}
+
         <div class="student-form-grid">
+
           {% for field in section_form %}
+
             <div class="student-form-field">
-              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+              </label>
+
               {{ field }}
-              {% for error in field.errors %}<small class="student-field-error">{{ error }}</small>{% endfor %}
+
+              {% for error in field.errors %}
+                <small class="student-field-error">
+                  {{ error }}
+                </small>
+              {% endfor %}
             </div>
+
           {% endfor %}
+
         </div>
+
         <div class="modal-actions">
-          <button type="submit" class="button button-dark">Create Section</button>
+          <button type="submit" class="button button-dark">
+            Create Section
+          </button>
         </div>
       </form>
     </div>
@@ -456,30 +479,60 @@ Dashboard
 
     <div class="section-management-block">
       <h3>Remove an unused section</h3>
-      <form method="post" action="{% url 'dashboard' %}" onsubmit="return confirm('Are you sure you want to remove this section?');">
+
+      <form
+        method="post"
+        action="{% url 'dashboard' %}"
+        onsubmit="return confirm('Are you sure you want to remove this section?');"
+      >
         {% csrf_token %}
         <input type="hidden" name="action" value="remove_section">
+
         <div class="student-form-grid">
           <div class="student-form-field">
-            <label for="sectionToRemove">Select section</label>
+
+            <label for="sectionToRemove">
+              Select section
+            </label>
+
             <select name="section_id" id="sectionToRemove" required>
               <option value="">Choose a section</option>
+
               {% for section in sections_for_removal %}
-                <option value="{{ section.pk }}">{{ section.section_name }} — {{ section.grade_level }}</option>
+                <option value="{{ section.pk }}">
+                  {{ section.section_name }} — {{ section.grade_level }}
+                </option>
               {% empty %}
-                <option value="" disabled>No sections available</option>
+                <option value="" disabled>
+                  No sections available
+                </option>
               {% endfor %}
+
             </select>
           </div>
         </div>
-        <p class="form-help">Sections linked to students or teaching assignments cannot be removed. Reassign those records first.</p>
+
+        <p class="form-help">
+          Sections linked to students or teaching assignments cannot be removed.
+          Reassign those records first.
+        </p>
+
         <div class="modal-actions">
-          <button type="submit" class="button button-dark" {% if not sections_for_removal %}disabled{% endif %}>Remove Section</button>
+          <button
+            type="submit"
+            class="button button-dark"
+            {% if not sections_for_removal %}disabled{% endif %}
+          >
+            Remove Section
+          </button>
         </div>
+
       </form>
     </div>
+
   </section>
 </div>
+
 {% endif %}
 
 {% endblock %}

@@ -78,13 +78,34 @@ def dashboard(request):
     total_teachers = TeacherProfile.objects.count()
     total_subjects = Subject.objects.count()
 
+    if _is_admin_user(request.user):
+        today_classes = TeachingAssignment.objects.filter(
+            academic_year__is_active=True
+        )
+    elif hasattr(request.user, "teacher_profile"):
+        today_classes = TeachingAssignment.objects.filter(
+            teacher__user=request.user,
+            academic_year__is_active=True,
+        )
+    else:
+        today_classes = TeachingAssignment.objects.none()
+
+    today_classes = today_classes.select_related(
+        "subject",
+        "section",
+        "teacher",
+        "academic_year",
+    ).order_by(
+        "subject__subject_name",
+        "section__section_name",
+    )
+
     my_subjects = Subject.objects.filter(
         teaching_assignments__teacher__user=request.user
     ).distinct()
 
     today = timezone.localdate()
 
-    # Students receive a separate dashboard containing only their own records.
     if not _is_admin_user(request.user) and hasattr(request.user, "student_profile"):
         student = request.user.student_profile
         assignments = TeachingAssignment.objects.filter(
@@ -310,6 +331,7 @@ def dashboard(request):
         "total_students": total_students,
         "total_teachers": total_teachers,
         "total_subjects": total_subjects,
+        "today_classes": today_classes,
         "my_subjects": my_subjects,
         "incomplete_attendance_count": incomplete_attendance_count,
         "ungraded_quizzes_count": ungraded_quizzes_count,
