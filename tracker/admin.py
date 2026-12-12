@@ -59,11 +59,17 @@ class SubjectAdmin(admin.ModelAdmin):
 @admin.register(Section)
 class SectionAdmin(admin.ModelAdmin):
     list_display = (
-        "section_name",
+        "course",
         "grade_level",
+        "section_name",
     )
     search_fields = (
+        "course",
+        "grade_level",
         "section_name",
+    )
+    list_filter = (
+        "course",
         "grade_level",
     )
 

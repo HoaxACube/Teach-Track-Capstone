@@ -53,21 +53,20 @@ class SubjectForm(forms.ModelForm):
             "subject_name": forms.TextInput(attrs={"placeholder": "Subject name"}),
             "description": forms.Textarea(attrs={"rows": 3, "placeholder": "Optional subject description"}),
         }
-
-
 class SectionForm(forms.ModelForm):
     class Meta:
         model = Section
-        fields = ["section_name", "grade_level"]
+        fields = ["course", "grade_level", "section_name"]
         labels = {
-            "section_name": "Section name",
+            "course": "Course",
             "grade_level": "Grade level",
+            "section_name": "Section name",
         }
         widgets = {
-            "section_name": forms.TextInput(attrs={"placeholder": "e.g. BSIT C"}),
-            "grade_level": forms.TextInput(attrs={"placeholder": "e.g. College"}),
+            "course": forms.TextInput(attrs={"placeholder": "e.g. BSIT"}),
+            "grade_level": forms.TextInput(attrs={"placeholder": "e.g. 1st Year"}),
+            "section_name": forms.TextInput(attrs={"placeholder": "e.g. BSIT 1-A"}),
         }
-
 
 class TeachingAssignmentForm(forms.ModelForm):
     class Meta:

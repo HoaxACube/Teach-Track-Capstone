@@ -31,6 +31,7 @@ class Subject(models.Model):
 
 
 class Section(models.Model):
+    course = models.CharField(max_length=100, blank=True, default="")
     section_name = models.CharField(max_length=100, unique=True)
     grade_level = models.CharField(max_length=50)
     description = models.TextField(blank=True)

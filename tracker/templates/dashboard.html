@@ -500,7 +500,7 @@ Dashboard
 
               {% for section in sections_for_removal %}
                 <option value="{{ section.pk }}">
-                  {{ section.section_name }} — {{ section.grade_level }}
+                  {{ section.section_name }} — {{ section.course }} — {{ section.grade_level }}
                 </option>
               {% empty %}
                 <option value="" disabled>
