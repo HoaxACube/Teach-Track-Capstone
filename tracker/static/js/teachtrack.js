@@ -133,39 +133,75 @@ document.addEventListener("DOMContentLoaded", () => {
   function connectModal(backdropId, openIds, closeIds) {
     const backdrop = $(backdropId);
     if (!backdrop) return;
-    const open = () => { backdrop.classList.add("open"); backdrop.setAttribute("aria-hidden", "false"); };
-    const close = () => { backdrop.classList.remove("open"); backdrop.setAttribute("aria-hidden", "true"); };
+
+    const open = () => {
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+    };
+
+    const close = () => {
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+    };
+
     openIds.forEach(id => $(id)?.addEventListener("click", open));
     closeIds.forEach(id => $(id)?.addEventListener("click", close));
-    backdrop.addEventListener("click", event => { if (event.target === backdrop) close(); });
-    document.addEventListener("keydown", event => { if (event.key === "Escape" && backdrop.classList.contains("open")) close(); });
+
+    backdrop.addEventListener("click", event => {
+      if (event.target === backdrop) close();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && backdrop.classList.contains("open")) {
+        close();
+      }
+    });
   }
 
-  connectModal("#subjectModalBackdrop", ["#openSubjectModal", "#openSubjectModalEmpty"], ["#closeSubjectModal"]);
-  connectModal("#assignmentModalBackdrop", ["#openAssignmentModal", "#openAssignmentModalEmpty"], ["#closeAssignmentModal", "#cancelAssignmentModal"]);
+  connectModal(
+    "#subjectModalBackdrop",
+    ["#openSubjectModal", "#openSubjectModalEmpty"],
+    ["#closeSubjectModal"]
+  );
+
+  connectModal(
+    "#assignmentModalBackdrop",
+    ["#openAssignmentModal", "#openAssignmentModalEmpty"],
+    ["#closeAssignmentModal", "#cancelAssignmentModal"]
+  );
 
   // Administrator dashboard section management modal
-  connectModal("#sectionModalBackdrop", ["#openSectionModal"], ["#closeSectionModal"]);
+  connectModal(
+    "#sectionModalBackdrop",
+    ["#openSectionModal"],
+    ["#closeSectionModal"]
+  );
 
 
+  // Teacher dashboard: Lesson Plan modal
   const lessonPlanBackdrop = $("#lessonPlanModalBackdrop");
 
   function openLessonPlanModal() {
     if (!lessonPlanBackdrop) return;
+
     lessonPlanBackdrop.classList.add("open");
     lessonPlanBackdrop.setAttribute("aria-hidden", "false");
-    $("#id_title")?.focus();
+
+    $("[name='title']", lessonPlanBackdrop)?.focus();
   }
 
   function closeLessonPlanModal() {
     if (!lessonPlanBackdrop) return;
+
     lessonPlanBackdrop.classList.remove("open");
     lessonPlanBackdrop.setAttribute("aria-hidden", "true");
   }
 
   $("#openLessonModal")?.addEventListener("click", openLessonPlanModal);
   $("#openLessonModalEmpty")?.addEventListener("click", openLessonPlanModal);
+
   $("#closeLessonPlanModal")?.addEventListener("click", closeLessonPlanModal);
+  $("#cancelDashboardLessonModal")?.addEventListener("click", closeLessonPlanModal);
 
   lessonPlanBackdrop?.addEventListener("click", event => {
     if (event.target === lessonPlanBackdrop) {
@@ -183,35 +219,44 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
 
-
+  // Teacher dashboard: Assessment modal
   const assessmentBackdrop = $("#assessmentModalBackdrop");
 
   function openAssessmentModal() {
     if (!assessmentBackdrop) return;
+
     assessmentBackdrop.classList.add("open");
     assessmentBackdrop.setAttribute("aria-hidden", "false");
-    $("#id_title")?.focus();
+
+    $("[name='title']", assessmentBackdrop)?.focus();
   }
 
   function closeAssessmentModal() {
     if (!assessmentBackdrop) return;
+
     assessmentBackdrop.classList.remove("open");
     assessmentBackdrop.setAttribute("aria-hidden", "true");
   }
 
   $("#openAssessmentModal")?.addEventListener("click", openAssessmentModal);
   $("#openAssessmentModalEmpty")?.addEventListener("click", openAssessmentModal);
+
   $("#closeAssessmentModal")?.addEventListener("click", closeAssessmentModal);
+  $("#cancelDashboardAssessmentModal")?.addEventListener("click", closeAssessmentModal);
 
   assessmentBackdrop?.addEventListener("click", event => {
-    if (event.target === assessmentBackdrop) closeAssessmentModal();
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && assessmentBackdrop?.classList.contains("open")) {
+    if (event.target === assessmentBackdrop) {
       closeAssessmentModal();
     }
   });
 
+  document.addEventListener("keydown", event => {
+    if (
+      event.key === "Escape" &&
+      assessmentBackdrop?.classList.contains("open")
+    ) {
+      closeAssessmentModal();
+    }
+  });
 
 });

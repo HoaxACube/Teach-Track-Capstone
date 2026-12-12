@@ -327,6 +327,23 @@ def dashboard(request):
     else:
         account_role = "Unassigned"
 
+    lesson_form = None
+    assessment_form = None
+    has_teaching_assignments = False
+
+    if account_role == "Teacher":
+
+        lesson_assignments = _lesson_plan_assignments_for_user(request.user)
+        assessment_assignments = _assessment_assignments_for_user(request.user)
+
+        lesson_form = LessonPlanForm()
+        lesson_form.fields["teaching_assignment"].queryset = lesson_assignments
+
+        assessment_form = AssessmentForm()
+        assessment_form.fields["teaching_assignment"].queryset = assessment_assignments
+
+        has_teaching_assignments = lesson_assignments.exists()
+
     context = {
         "total_students": total_students,
         "total_teachers": total_teachers,
@@ -342,6 +359,9 @@ def dashboard(request):
         "section_form": section_form,
         "sections_for_removal": Section.objects.order_by("section_name"),
         "open_section_modal": open_section_modal,
+        "lesson_form": lesson_form,
+        "assessment_form": assessment_form,
+        "has_teaching_assignments": has_teaching_assignments,
     }
 
     return render(request, "dashboard.html", context)
